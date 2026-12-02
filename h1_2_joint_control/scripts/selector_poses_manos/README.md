@@ -8,16 +8,25 @@ Es el selector de `code_cap/selector_poses_real/` con las **manos Inspire RH56DF
 (las 27 juntas por `rt/lowcmd`, robot en Debug y **colgado**: en Debug las piernas no se sostienen); las
 manos, por Modbus TCP. Las rutinas se diseñan en MuJoCo con `h1_2_mujoco/editor_mujoco.sh`.
 
+Las mismas rutinas se ejecutan también en **Motion Mode**, con el robot de pie y la locomoción de Unitree
+activa: `test_poses.sh` para probar si el robot hace el gesto sin perder el equilibrio, y `ejecutor_poses.sh`
+para lanzarlas con el mando. Ver [Motion Mode](#motion-mode-test_poses-y-ejecutor_poses).
+
 ## Archivos
 
 | Archivo | Qué es |
 |---|---|
-| `selector_manos.sh` | lanzador, en el PC2 del robot |
+| `selector_manos.sh` | lanzador del selector (Debug, robot colgado), en el PC2 del robot |
+| `test_poses.sh` / `test_poses.py` | probar rutinas en Motion Mode, en el PC2 |
+| `ejecutor_poses.sh` / `ejecutor_poses.py` | lanzar rutinas con el mando en Motion Mode, en el PC2; la tabla `COMBOS` está al principio del `.py` |
+| `motion_arm_sdk.py` | el motor de los dos anteriores: brazos por `rt/arm_sdk`, manos, mando, vigilancia |
+| `generar_six_seven.py` | genera `poses/6_six_seven.json` a partir de los parámetros del six-seven original |
 | `copiar_pose.sh` | copia una rutina de `poses/` al robot por su número (se ejecuta en el PC) |
 | `h1_2_robot_selector_manos.py` | el selector |
 | `gestos_mano.py` | gestos de mano y orden de `cerrada`; lo usa también el editor de MuJoCo |
 | `conversion_angle_set.py` | radianes del URDF ↔ ANGLE_SET de la mano real |
-| `poses/` | rutinas `.json`; `0_pose_segura.json` es la postura por defecto (brazos de `code_cap`, manos abiertas) |
+| `poses/` | rutinas `.json`; `0_pose_segura.json` es la postura por defecto: la de brazos de Unitree en Motion Mode, medida en el robot (2026-10-06), con las manos abiertas |
+| `registros/` | CSV y JSON de cada prueba de `test_poses`, y la salida si se corta el SSH (solo en el robot; no se versiona) |
 
 ## Llevarlo al robot
 
@@ -112,3 +121,83 @@ salir pose segura y kp → 0. Las de las manos:
 Las rutinas son las del editor de MuJoCo (ver `h1_2_mujoco/README.md`): `posiciones` con las juntas 12-26
 en radianes y `manos` con las 6 juntas actuadas del URDF en radianes por mano. Un paso sin `manos` las deja
 como están, así que las rutinas de `code_cap` (solo brazos) también valen.
+
+## Motion Mode: `test_poses` y `ejecutor_poses`
+
+> **Sin probar en el robot.** Probado contra un robot falso por DDS (`lo`), que mezcla los brazos según el peso
+> de `rt/arm_sdk`, y unas manos falsas por Modbus (2026-10-06).
+
+Las rutinas de `poses/` con el robot **de pie en Motion Mode** (FSM 201, `L2+UP`): la locomoción de Unitree lo
+mantiene en equilibrio y los brazos se **mezclan** por `rt/arm_sdk` (el peso, en el motor 27: 0 = brazos de
+Unitree, 1 = los de la rutina). No hace falta Debug, y no funciona en Debug: si el robot pasó por el selector,
+hay que reiniciarlo.
+
+```bash
+ssh -t unitree@192.168.0.143 ~/utec/selector_poses_manos/test_poses.sh --lento 2   # primeras pruebas, el doble de lento
+ssh -t unitree@192.168.0.143 ~/utec/selector_poses_manos/test_poses.sh             # número = rutina, l = listar, x = salir
+ssh -t unitree@192.168.0.143 ~/utec/selector_poses_manos/ejecutor_poses.sh --en-seco   # comprobar el mando sin mover nada
+ssh -t unitree@192.168.0.143 ~/utec/selector_poses_manos/ejecutor_poses.sh         # espera al mando
+```
+
+Los dos piden `MOVER` antes de empezar y aceptan `--sin-manos`.
+
+**Cómo se ejecuta una rutina** (`motion_arm_sdk.py`):
+- **Empieza y termina en la postura de brazos de Unitree.** Toma los brazos sosteniendo la postura medida
+  (peso 0 → 1 en 2 s), recorre los pasos y vuelve a esa misma postura en 3 s, con las manos abriéndose; después
+  baja el peso a 0 en 2 s y los brazos vuelven al control de Unitree. Entre rutinas no publica nada.
+- **Interpolación coseno** entre pasos: el mismo camino en las juntas que el selector y el editor (las
+  colisiones revisadas siguen valiendo), con velocidad cero en cada paso; se manda también la velocidad.
+  El primer movimiento dura al menos 3 s.
+- **Ganancias `tuned`** del six-seven (kp 280 en hombros pitch/roll, 126 en hombro yaw y codo, 100 en muñecas),
+  250 Hz, y el mismo formato de mensaje que el six-seven, que ya funciona así en el robot.
+- **La cintura no sigue a la rutina:** se sujeta donde esté (kp 200 / kd 2), como hace el six-seven. Dejarla fuera
+  de `rt/arm_sdk` no está probado: con peso 1 podría quedar sin rigidez mientras el robot se equilibra.
+- **Manos** como en el selector (la misma clase `Mano`): ANGLE_SET interpolado, `cerrada` por fases, corte a 800 gf.
+
+**Qué informa `test_poses`**, por paso: la inclinación máxima del tronco (roll y pitch de la IMU), el giro del
+cuerpo desde el inicio, cuánto se apartaron las juntas de las piernas (más de 8°: seguramente dio pasos) y el
+error del brazo. Cada prueba deja en `registros/` un CSV a 250 Hz (peso, IMU, brazos mandados y medidos,
+cintura y piernas) y un JSON de resumen.
+
+**Protecciones** (las dos):
+
+| Qué pasa | Qué hace |
+|---|---|
+| Flecha abajo (sola) | cancela: brazos a la postura de Unitree en 3 s, manos abiertas, y suelta |
+| Ctrl+C, SIGTERM, se corta el SSH (SIGHUP) | lo mismo, y termina. Con SIGHUP la salida pasa a `registros/*.log` |
+| `L2+B`, `L2+Y`, `L2+UP`, `R2+X`, `L2+R2` | suelta al momento: peso a 0 en 0.5 s (el mando manda) y manos abiertas |
+| Tronco inclinado más de 15° | lo mismo: los brazos vuelven de golpe a Unitree, que es lo más rápido para el equilibrio |
+| `rt/lowstate` sin llegar 0.5 s, motor en fallo, par > 70 % de su máximo 0.3 s, más de 80 °C | lo mismo |
+| Tras el primer paso el brazo no sigue (> 0.2 rad) | cancela: `rt/arm_sdk` no tiene efecto |
+
+Antes de arrancar comprueban que el robot está en Motion Mode (`CheckMode` = `ai`), que el control de Unitree
+publica `rt/lowcmd`, la FSM (201, con `~/robotics40/lectores_h1_2/build/lee_fsm`), que no hay motores en fallo y
+que **nadie más publica en `rt/arm_sdk`**. Antes de cada rutina, otra vez la FSM, el control de Unitree, los
+motores y el tronco derecho. Los lanzadores no arrancan si están el six-seven, el selector, el otro script o un
+driver de manos.
+
+**El ejecutor:** al pulsar una combinación hace su rutina (`poses/<número>_*.json`, se relee cada vez: se pueden
+copiar rutinas con el ejecutor en marcha) y vuelve a esperar. La combinación tiene que ir exacta, y si sigue
+pulsada al terminar no se repite. La tabla está al principio de `ejecutor_poses.py`:
+
+| Mando | Rutina |
+|---|---|
+| R1 + arriba | 1 |
+| R1 + derecha | 2 |
+| R1 + abajo | 3 |
+| R1 + izquierda | 4 |
+| L1 + arriba | 6 (`6_six_seven`) |
+| abajo (sola) | cancela el gesto en curso |
+
+Se evitan las combinaciones de fábrica de Motion Mode (`L2+B`, `L2+Y`, `L2+UP`, `L2+R2`, `L2+A`, `R2+X`, `START`,
+`SELECT+Y`, `SELECT+A`, y A, B, X o Y solos: altura y elevación de pierna). Los bits del mando son los del
+six-seven, verificados en el robot para SELECT, A y R2+arriba; R1, L1 y las flechas, con `--en-seco`.
+
+**`6_six_seven.json`** es el gesto six-seven (`~/h1_2_six_seven`) como rutina, generado con
+`generar_six_seven.py`: postura con las palmas arriba (hombro pitch 25°, roll ±7.5°, codo 0°, muñeca roll ∓90°)
+y los codos en contrafase ±10° a 0.91 Hz durante 10 s, un paso por extremo. Entre dos extremos el perfil coseno
+es exactamente medio periodo de un seno, así que es el mismo movimiento; donde la amplitud sube y baja (el
+primer y el último medio periodo) difiere hasta 3.4°. Las ganancias son las mismas del original; no lleva su
+recorte de autocolisión (el camino y los extremos se revisaron sin choques en el editor de MuJoCo). En el
+selector de Debug, que interpola en línea recta, la oscilación sería en zigzag.
+

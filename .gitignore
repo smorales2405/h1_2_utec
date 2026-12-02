@@ -33,3 +33,6 @@ h1_2_joint_control/logs/*.png
 ros_h1_2_ws/build/
 ros_h1_2_ws/install/
 ros_h1_2_ws/log/
+
+# Registros de test_poses / ejecutor_poses (se generan en el robot)
+h1_2_joint_control/scripts/selector_poses_manos/registros/

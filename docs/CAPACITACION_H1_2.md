@@ -631,8 +631,8 @@ desploma.
 - `~/unitree_mujoco` con el binario `simulate/build/unitree_mujoco`; `~/unitree_sdk2`,
   `~/unitree_sdk2_python` y `/opt/unitree_robotics` presentes. Ubuntu 22.04, ROS 2 Humble.
 - **Desde el 2026-12-02 todo lo de Unitree del PC va en `~/unitree/`** (en este portátil y en la Legion):
-  `unitree_mujoco` (con `simulate/mujoco` enlazado a `~/unitree/mujoco`, MuJoCo 3.2.7 instalado en
-  `/usr/local`), `unitree_sdk2` (instalado en `/opt/unitree_robotics`), `unitree_sdk2_python` (editable en
+  `unitree_mujoco` (con `simulate/mujoco` enlazado a la fuente de MuJoCo 3.2.7, que queda en `~/mujoco`;
+  lo instalado está en `/usr/local`), `unitree_sdk2` (instalado en `/opt/unitree_robotics`), `unitree_sdk2_python` (editable en
   `~/.local`) y `unitree_ros2` (mensajes compilados en `cyclonedds_ws/install`, que cargan
   `ros_h1_2_ws/setup_env.sh` y `h1_2_joint_control/scripts/env.sh`).
 - **`unitree_mujoco` se compila con RPATH**: `cmake .. -DCMAKE_BUILD_TYPE=Release

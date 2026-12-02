@@ -1,0 +1,19 @@
+% Bloques del seguidor y flujo de datos.
+\begin{tikzpicture}
+  \node[bloqueL, text width=1.4cm] (cam) at (0.7,0) {D435i\\[-2pt]{\scriptsize IR, 30 fps}};
+  \node[bloqueC, text width=2.0cm] (per) at (3.4,0) {\textbf{Percepción}};
+  \node[bloqueC, text width=2.0cm] (est) at (6.6,0) {\textbf{Estimación}};
+  \node[bloqueC, text width=1.5cm] (con) at (9.55,0) {\textbf{Control}};
+  \node[bloqueG, text width=2.0cm] (sup) at (12.6,0) {\textbf{Supervisor}\\[-2pt]{\scriptsize + vigilante}};
+  \node[bloqueL, text width=3.0cm] (imu) at (6.6,-2.0) {IMU y salud del robot\\[-2pt]{\scriptsize \texttt{rt/lowstate}, 100 Hz}};
+  \node[bloqueL, text width=2.6cm] (mar) at (12.6,-2.0) {Marcha de Unitree\\[-2pt]{\scriptsize \texttt{Move} / \texttt{StopMove}}};
+  \node[bloque, dashed, text width=2.8cm] (reg) at (2.4,-2.0) {\textbf{Registro}\\[-2pt]{\scriptsize CSV y resumen JSON}};
+  \draw[flecha] (cam) -- (per);
+  \draw[flecha] (per) -- node[rotulo, above] {medida} (est);
+  \draw[flecha] (est) -- node[rotulo, above] {estado} (con);
+  \draw[flecha] (con) -- node[rotulo, above] {orden} (sup);
+  \draw[flecha] (imu) -- (est);
+  \draw[flecha] (sup) -- node[rotulo, right] {\texttt{Move} a 20 Hz} (mar);
+  \draw[flecha] (imu.east) -| node[rotulo, above, pos=0.3] {salud} ($(sup.west)+(-0.45,-0.25)$) -- ($(sup.west)+(0,-0.25)$);
+  \draw[flecha, dashed] (per.south) -- (per.south |- reg.north);
+\end{tikzpicture}

@@ -1,0 +1,162 @@
+\section{Resultados en el robot}
+\label{sec:resultados}
+
+Entre el 10 y el 18 de noviembre se hicieron \textbf{144 tiradas} en el robot (Tabla~\ref{tab:registro}): 19 del nivel~1, 39 toques de prueba de la mesa y 86 del nivel~2. 85 se completaron; 40 las paró la comprobación del montaje antes de mover un brazo, al ver la mesa o una bandeja más de 1~cm fuera de su sitio; y las 19 restantes acabaron en salida segura, se cortaron antes de cerrar el registro o devolvieron los brazos al reposo (sección~\ref{sec:seguridad}). Ninguna se interrumpió con el mando. El nivel~1 y el primer objeto se hicieron a escala de tiempo~2 (el doble de la duración mínima); después, a escala~1. Cada tirada deja su carpeta \texttt{datos/tirada\_<fecha>\_<hora>\_<tipo>/}, con el reloj del robot (13~h por delante de Lima), con \texttt{lowstate.csv}, \texttt{manos.csv}, \texttt{eventos.csv} (cada estado del supervisor con sus datos: objetos vistos, plan, fuerzas al cerrar, dónde quedó la mano), las imágenes de cada observación y agarre, y \texttt{resumen.json}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Tiradas en el robot por fecha (hora de Lima): nivel~1, toques de prueba de la mesa y nivel~2. Paradas: por la comprobación del montaje, antes de mover un brazo.}
+\label{tab:registro}
+\renewcommand{\arraystretch}{1.1}
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|c|c|c|c|c|c|>{\raggedright\arraybackslash}p{6.4cm}|}
+\hline
+\textbf{Fecha} & \textbf{N1} & \textbf{Toque} & \textbf{N2} & \textbf{Compl.} & \textbf{Paradas} & \textbf{Qué se probó} \\ \hline
+10 nov & 13 & -- & -- & 10 & 2 & Observación y vuelta (Hito~3); toques de la yema sobre espuma, madera y la mesa \\ \hline
+11 nov & 6 & 1 & 3 & 10 & 0 & Nivel~1 completo; altura de la mesa con el índice; primer cubo \\ \hline
+12 nov & -- & 15 & 26 & 20 & 14 & Cubo: color, cinco fotogramas, pinza y tapa en color \\ \hline
+13 nov & -- & 8 & 32 & 22 & 16 & Cilindro con dos dedos; prisma con su tapa en color e IR; esfera con dos dedos \\ \hline
+17 nov & -- & 14 & 20 & 19 & 7 & Esfera de 6~cm con tres dedos; los cuatro objetos juntos; esfera de 7~cm \\ \hline
+18 nov & -- & 1 & 5 & 4 & 1 & Esfera de 7~cm con cuatro dedos; prisma de pie con pulgar e índice \\ \hline
+\textbf{Total} & \textbf{19} & \textbf{39} & \textbf{86} & \textbf{85} & \textbf{40} & \\ \hline
+\end{tabular}}
+\end{table}
+
+\subsection{Nivel 1: tocar las cuatro dianas}
+
+Las dianas son cuatro cruces de cinta de $\sim$7.5~cm en la zona de recogida, que \texttt{manip/dianas.py} busca en el color y sitúa en el marco del torso. En los primeros toques ninguna señal notó el contacto (el índice extendido se doblaba y la fuerza no subía), la mesa de la profundidad estaba $\sim$10~mm baja, y con una sola IK al final de la bajada la yema se apartaba de la vertical hasta 56~mm: la primera cruz se tocó a 4.1~cm de su centro. Con el contacto por la \textbf{caída} de la fuerza del índice, la bajada en \textbf{línea recta guiada} con una pausa a 15~mm y el final a 4~mm/s, y la altura de la mesa corregida tocándola, \textbf{las cuatro cruces se tocaron} el 11 de noviembre (tirada 091911, escala~2, 498~s), con la yema a 9~mm o menos de su centro, 0--25~gf, sin pasos y con un giro de 0.30° como máximo (Tabla~\ref{tab:nivel1} y Figura~\ref{fig:niveles}a).
+
+\begin{table}[!htbp]
+\centering
+\caption{Nivel~1, tirada 091911. Distancia en planta de la yema medida (cinemática con las juntas medidas) al centro de la cruz detectada.}
+\label{tab:nivel1}
+\renewcommand{\arraystretch}{1.12}
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+\textbf{Diana (torso, m)} & \textbf{Mano} & \textbf{Paró por} & \textbf{Fuerza} & \textbf{Al parar} & \textbf{Quieta} \\ \hline
+(0.419, 0.025) & Izquierda & Posición & 3~gf & 5.5~mm & 3.2~mm \\ \hline
+(0.520, 0.124) & Izquierda & Posición & 0~gf & 9.0~mm & 5.8~mm \\ \hline
+(0.537, $-0.106$) & Derecha & Posición & 1~gf & 3.7~mm & 3.2~mm \\ \hline
+(0.604, $-0.004$) & Derecha & Fuerza & 25~gf & 1.7~mm & 6.2~mm \\ \hline
+\textbf{Media / máximo} & & & \textbf{25~gf máx.} & \textbf{5.0 / 9.0~mm} & \textbf{4.6 / 6.2~mm} \\ \hline
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[b]{0.24\textwidth}\centering\includegraphics[width=\textwidth]{g1.jpg}\caption{Nivel 1.}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.24\textwidth}\centering\includegraphics[width=\textwidth]{g2.jpg}\caption{Cubo.}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.24\textwidth}\centering\includegraphics[width=\textwidth]{g3.jpg}\caption{Cilindro.}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.24\textwidth}\centering\includegraphics[width=\textwidth]{g4.jpg}\caption{Prisma tumbado.}\end{subfigure}
+    \caption{El H1-2 tocando una diana del nivel~1 y llevando el cubo, el cilindro y el prisma a su bandeja (11--13 de noviembre).}
+    \label{fig:niveles}
+\end{figure}
+
+\subsection{Nivel 2: coger y colocar}
+
+Se trabajó en dos fases, con el mismo programa y la tabla por objeto: del 11 al 13 de noviembre, \textbf{un objeto por tirada}, en el orden cubo, cilindro, prisma y esfera; y el 17 y 18, \textbf{los cuatro objetos juntos} en la zona de recogida, cada uno hacia su bandeja con la mano de su lado. \textbf{Se colocaron 40 objetos, 37 al primer intento} (Tabla~\ref{tab:nivel2}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Nivel~2 por objeto. Cierres: intentos de agarre (la mano cerrada sobre el objeto).}
+\label{tab:nivel2}
+\renewcommand{\arraystretch}{1.12}
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|>{\centering\arraybackslash}p{2.4cm}|>{\centering\arraybackslash}p{2.4cm}|>{\centering\arraybackslash}p{1.9cm}|>{\centering\arraybackslash}p{1.8cm}|}
+\hline
+\textbf{Objeto} & \textbf{Cierres (11--13 / 17--18 nov)} & \textbf{Colocados (11--13 / 17--18 nov)} & \textbf{Colocados} & \textbf{Al primer intento} \\ \hline
+Cubo & 10 / 12 & 4 / 12 & \textbf{16} & 16 \\ \hline
+Cilindro & 8 / 10 & 2 / 6 & \textbf{8} & 8 \\ \hline
+Prisma tumbado & 2 / 14 & 2 / 6 & \textbf{8} & 7 \\ \hline
+Prisma de pie & -- / 4 & -- / 0 & 0 & -- \\ \hline
+Esfera de 6~cm & 2 / 13 & 0 / 6 & \textbf{6} & 5 \\ \hline
+Esfera de 7~cm & -- / 4 & -- / 2 & \textbf{2} & 1 \\ \hline
+\textbf{Total} & \textbf{22 / 57} & \textbf{8 / 32} & \textbf{40} & \textbf{37} \\ \hline
+\end{tabular}}
+\end{table}
+
+\subsubsection*{Un objeto por tirada (11--13 de noviembre)}
+
+En 33 tiradas con un objeto en la zona se colocaron \textbf{4 cubos, 2 cilindros y 2 prismas}, todos al primer intento (Figura~\ref{fig:niveles}); en las demás, 11 veces no se reconoció el objeto, 9 el agarre falló o se escapó, 3 saltó el corte de fuerza y 2 no hubo plan. El \textbf{cubo} no se reconocía con sus caras en sombra, la profundidad de su tapa blanca lo ponía hasta 25~mm fuera y la pinza pasaba lejos de su centro de masas (volcaba o giraba en la mano: tres cortes de fuerza, 2395, 1571 y 3225~gf). El \textbf{cilindro} giraba en la pinza de tres dedos y la comprobación lo daba por fallido con el pulgar en su tope; y en dos tiradas la profundidad se quedó parada sin avisar. El \textbf{prisma} no se veía: la profundidad ve su tapa naranja a 14~mm de sus 40, o no la ve (6 tiradas con ``0 objetos''). La \textbf{esfera de 6~cm} rodó y resbaló con la pinza de dos dedos. Cada problema llevó al cambio descrito en 6.2 y 6.4: color medido en el robot, tapas por su color o el IR, cinco fotogramas por observación, la pinza sobre el centro de masas, dos dedos para el cilindro, tres con el pulgar de tope para el prisma, y la cámara que solo entrega fotogramas nuevos.
+
+\subsubsection*{Los cuatro objetos en una tirada (17 y 18 de noviembre)}
+
+Con los cuatro en el tablero, el supervisor los coge por mano, empezando por el más cercano, y antes de cada uno vuelve a observar. La Tabla~\ref{tab:cuatro} recoge cada tirada, lo que pasó y el cambio que salió de su análisis. En la tirada \textbf{063422 (17 de noviembre, 17:34) los cuatro objetos llegaron a su bandeja}, cada uno al primer intento (Tabla~\ref{tab:063422} y Figura~\ref{fig:063422}), y en la 072107 se colocaron otra vez los cuatro, el prisma al segundo intento. En el gemelo, la tirada completa con los agarres finales (la esfera de 7~cm con cuatro dedos) coloca los cuatro al primer intento (Figura~\ref{fig:063422}c).
+
+\begin{table}[!htbp]
+\centering
+\caption{Tiradas con los cuatro objetos en la zona (hora de Lima): lo que pasó $\rightarrow$ el cambio que salió de su análisis.}
+\label{tab:cuatro}
+\renewcommand{\arraystretch}{1.08}
+{\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{1.25cm}|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{9.0cm}|}
+\hline
+\textbf{Tirada} & \textbf{Colocados} & \textbf{Qué pasó $\rightarrow$ cambio} \\ \hline
+011815 & Cubo, esfera, prisma & El cilindro, 2.3~cm más allá de la zona: sin plan \\ \hline
+015012 & Cubo & Cortada con Ctrl+C yendo al prisma \\ \hline
+015329 & Prisma & Cilindro: en un reapriete el índice se clavó (3012~gf) $\rightarrow$ sin reapriete \\ \hline
+021136 & Cubo & La esfera cayó sin notarse; el prisma, flojo; el índice, contra un bulto (1219~gf) $\rightarrow$ escape por caída de fuerza; prisma a 400~gf; lo no reconocido, obstáculo \\ \hline
+024329 & Cubo, prisma, cilindro & La esfera, apartada por el pulgar al cerrar $\rightarrow$ pulgar más lento \\ \hline
+053818 & Cubo, esfera (2.º), prisma & El brazo se corría al cerrar; el cilindro, cogido a un lado de su eje $\rightarrow$ brazo sujeto al cerrar; centro del cilindro \\ \hline
+062303 & Cubo, esfera, cilindro & El prisma, fuera de la zona: sin plan $\rightarrow$ aviso de lo que queda fuera \\ \hline
+\textbf{063422} & \textbf{Los cuatro} & \textbf{Los cuatro en su bandeja, al primer intento} \\ \hline
+072107 & Los cuatro (prisma, 2.º) & El prisma, partido por la profundidad $\rightarrow$ trozos descartados \\ \hline
+100641 & Cilindro, cubo & El prisma resbaló dos veces; la esfera se salió $\rightarrow$ esfera de 7~cm \\ \hline
+103734 & Cubo, cilindro, esfera 7~cm (2.º) & La esfera rodaba en la mano $\rightarrow$ cuatro dedos \\ \hline
+035310 & Cubo, esfera 7~cm & El prisma tumbado se soltó dos veces $\rightarrow$ prisma de pie con dos dedos \\ \hline
+044802 & Cubo & La esfera llegó a su bandeja, pero una lectura de la mano tardó 0.99~s: salida segura $\rightarrow$ mano vigilada a 1.5~s \\ \hline
+\end{tabular}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Tirada 063422: los cuatro objetos en su bandeja (escala~1, 327.5~s, 0 pasos, giro $\le$1.05°, inclinación $\le$0.72°).}
+\label{tab:063422}
+\renewcommand{\arraystretch}{1.12}
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|c|l|c|c|c|>{\centering\arraybackslash}p{1.3cm}|>{\centering\arraybackslash}p{1.3cm}|}
+\hline
+\textbf{N.º} & \textbf{Objeto} & \textbf{Mano, bandeja} & \textbf{Confianza} & \textbf{Tiempo} & \textbf{Mano al plan} & \textbf{Fuerza máx.} \\ \hline
+1 & Cubo & Der., D & 1.0 & 73.7~s & 1.2~mm & 676~gf \\ \hline
+2 & Esfera de 6~cm & Der., C & 0.92 & 65.6~s & 1.5~mm & 661~gf \\ \hline
+3 & Prisma & Izq., A & 1.0 & 72.6~s & 2.6~mm & 405~gf \\ \hline
+4 & Cilindro & Izq., B & 0.87 & 68.1~s & 2.6~mm & 494~gf \\ \hline
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[b]{0.32\textwidth}\centering\includegraphics[width=\textwidth]{foto_063422_inicio.jpg}\caption{063422: al empezar.}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.32\textwidth}\centering\includegraphics[width=\textwidth]{foto_063422_final.jpg}\caption{063422: al terminar.}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.32\textwidth}\centering\includegraphics[width=\textwidth]{sim_esfera_7cm.jpg}\caption{Gemelo, esfera de 7~cm.}\end{subfigure}
+    \caption{Nivel~2 con los cuatro objetos: en (a) y (b), la tirada 063422 en el robot, con cada objeto en su bandeja al terminar; en (c), la tirada del gemelo con los agarres finales, cogiendo la esfera de 7~cm con cuatro dedos.}
+    \label{fig:063422}
+\end{figure}
+
+\textbf{Lo que salió de estas tiradas} (detallado en 6.3 y 6.4): el reapriete del FORCE\_SET, que hacía trepar los objetos, se quitó; el escape se detecta también por la caída de fuerza; lo que la percepción no reconoce entra como obstáculo, y un trozo dentro de la planta de un objeto conocido se descarta; el brazo se sujeta mientras la mano cierra; el cilindro se coge 6.4~mm más hacia su eje y el cubo se suelta más bajo; y antes de coger nada, la tirada comprueba que cada objeto se ve y tiene plan.
+
+\subsubsection*{La esfera: de 6 a 7~cm, con cuatro dedos}
+\label{sec:esfera}
+
+\textbf{Esfera de 6~cm (41.4~g).} El 17 de noviembre se cogió con tres dedos. En la tirada 003052 el pulgar, más rápido, llegaba antes y por encima del ecuador y la apretaba hacia abajo: la altura de agarre bajó de 5.0 a 4.0~cm y el pulgar cerró más despacio. En la 005903 el reapriete la sacaba de la pinza: se quitó. En la 010902 \textbf{se colocó al primer intento}, la primera esfera colocada en el robot, y después cinco veces más con los cuatro objetos; sus escapes venían del pulgar, que la empujaba hacia el lado del medio (6.4.1).
+
+\textbf{Esfera de 7~cm (62.2~g).} Tras la tirada 100641 se cambió por una esfera gris de 7~cm, dentro de los 3--8~cm del enunciado (la cámara la mide 70$\times$66$\times$63~mm, con confianza 0.94). Con tres dedos (103734), en el primer intento la fuerza del índice bajó de 472 a 38~gf en 8~s de transporte, con la esfera rodando en la mano hasta caer; vuelta a poner a mano en la zona, se colocó en el segundo. Con \textbf{cuatro dedos} (el anular de tope bajo el ecuador), en la tirada 035310 \textbf{se colocó al primer intento}, con la mano a 0.9~mm del plan y los cuatro dedos llenos (Figura~\ref{fig:esfera_prisma}a--b); en la 044802 se cogió al primer intento y llegó hasta su bandeja, donde la salida segura por la lectura lenta de la mano la soltó.
+
+\subsubsection*{El prisma de pie, con pulgar e índice}
+
+Tumbado, con tres dedos y el pulgar en su tope, el prisma giraba entre el índice y el medio y se soltó en 6 de sus últimos 8 cierres. De pie, con un solo dedo enfrente del pulgar, el apriete va en línea, en caras planas, y la pinza queda 23~mm sobre su centro de masas. En la tirada 042101, con el índice más lento, los dos cierres fueron \textbf{agarres fallidos}: el pulgar se paraba en su tope a $\sim$1~cm de la cara, y el índice empujaba la de delante y lo volcaba. Con los dos dedos a la misma velocidad y el centro 5~mm hacia el pulgar, en la tirada 044420 \textbf{se cogió en los dos intentos} (índice 347 y 357~gf, pulgar 279 y 303~gf; Figura~\ref{fig:esfera_prisma}c). Los dos transportes los cortó un escape falso: el pulgar en su tope apretaba 219--232~gf netos, bajo la mitad de su FORCE\_SET, el umbral de ``vacío''. En el primero la mano lo soltó al acabar de levantarlo; en el segundo, sobre la bandeja A, y el prisma cayó dentro (Figura~\ref{fig:esfera_prisma}d). Con el umbral en 0.25, el segundo ya no salta sobre los datos grabados, y los escapes reales se siguen detectando. El prisma queda en la tabla tumbado y de pie, separados por la altura.
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[b]{0.24\textwidth}\centering\includegraphics[width=\textwidth]{foto_esfera7_cierre.jpg}\caption{Esfera, cuatro dedos.}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.24\textwidth}\centering\includegraphics[width=\textwidth]{foto_esfera7_bandeja.jpg}\caption{En la bandeja C.}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.24\textwidth}\centering\includegraphics[width=\textwidth]{foto_prisma_pie_pinza.jpg}\caption{Prisma de pie.}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.24\textwidth}\centering\includegraphics[width=\textwidth]{foto_prisma_pie_bandeja.jpg}\caption{En la bandeja A.}\end{subfigure}
+    \caption{La esfera de 7~cm cogida con cuatro dedos y colocada (tirada 035310), y el prisma de pie cogido con la pinza de pulgar e índice y llevado hasta su bandeja (tirada 044420).}
+    \label{fig:esfera_prisma}
+\end{figure}

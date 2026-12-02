@@ -1,0 +1,37 @@
+\section{Seguridad y problemas encontrados}
+\label{sec:seguridad}
+
+Ningún brazo se movió antes del Hito~1, y ninguno con la cámara en el lazo antes del simulacro del Hito~3. La Tabla~\ref{tab:seguridad} recoge cómo se cumplió cada condición de la sección~10. El cambio respecto del enunciado es el del cuerpo: \texttt{rt/lowcmd} en lugar de la marcha de Unitree, autorizado por el instructor (sección~\ref{sec:arnes}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Condiciones de la sección~10 y cómo se cumplieron.}
+\label{tab:seguridad}
+\renewcommand{\arraystretch}{1.12}
+{\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.6cm}|>{\raggedright\arraybackslash}p{8.8cm}|}
+\hline
+\textbf{Condición} & \textbf{Cómo se cumplió} \\ \hline
+Operador con el mando y L2\,+\,B en todas las tiradas, sin otra tarea & Marko Puchuri, en las 144 tiradas, sin intervenciones. En Debug, L2\,+\,B lo atiende \texttt{arnes.py}; ESPACIO en el terminal hace la salida segura. \\ \hline
+Nadie al alcance de los brazos con el peso puesto & Objetos colocados con los brazos a 0. \\ \hline
+Duración $\ge$ la mínima medida y $\ge$8~s; $\le$0.5~rad/s & En \texttt{config/manipulacion.yaml}; el nivel~1 y el primer objeto, a escala~2. \\ \hline
+kp del brazo $\le$150 & Con \texttt{rt/arm\_sdk}, 100. En el arnés, las \texttt{tuned\_gff} del Hito~0 con gravedad (hombro en pitch a 280); el torso se mueve $<$0.1°. \\ \hline
+Rampas de peso de 12~s y $\ge$5~s & Con \texttt{rt/arm\_sdk}, 12 y 5~s. En el arnés, \texttt{arnes.py} toma y devuelve los brazos en su postura medida. \\ \hline
+FORCE\_SET antes de cada cierre, $\le$800~gf; corte a 1200~gf & \texttt{mano.py} escribe FORCE\_SET antes de cada cierre, con el tope de 800~gf; corte a 1200~gf en 3 lecturas seguidas. \\ \hline
+FSM comprobada, motores sin fallo y batería & Motores, temperatura y \texttt{lowstate} vigilados en cada ciclo. \\ \hline
+Palabra de confirmación antes de mover & Hay que escribir MOVER; antes, cada tirada comprueba que la mesa y las bandejas siguen en su sitio ($\pm$1~cm, $\pm$1°). \\ \hline
+Salida segura ante paso, giro $>5$°, roll o pitch $>10$°, choque, fuerza, cámara, mano, excepción y Ctrl+C & En el vigilante: giro sin la deriva de la IMU, inclinación, error del brazo $>$0.25~rad, fuerza, cámara 1~s y mano 1.5~s sin respuesta, \texttt{lowstate} 0.5~s, pierna $>$0.10~rad, motor, excepción, Ctrl+C y \texttt{arnes.py}. Probadas en el gemelo; en el robot hubo doce. \\ \hline
+Interrupciones explicadas con el registro & Ninguna con el mando; cada fallo, analizado con su registro antes de repetir. \\ \hline
+Solo \texttt{rt/arm\_sdk} y Modbus; sin modificar \texttt{\textasciitilde/robotics40} & \texttt{rt/lowcmd} con autorización y Modbus TCP; el equipo trabajó en \texttt{\textasciitilde/utec/manipulacion}. \\ \hline
+\end{tabular}}
+\end{table}
+
+\textbf{Salidas seguras en el robot.} Hubo doce: cinco por el corte de fuerza (tres con el cubo, 2395, 1571 y 3225~gf; una con el cilindro, 3012~gf; y una con el índice apoyado en un bulto de la mesa, 1219~gf), cuatro con Ctrl+C desde el terminal, una por una pierna fuera de su postura en un toque de prueba (el tobillo derecho a 7.2°), una por la mano derecha sin respuesta y una al empezar, con los brazos fuera de su reposo. En diez, el brazo fue a la observación, los dos al reposo y solo entonces se devolvió el control. La de 1219~gf la cortó el operador con Ctrl+C a mitad, con los brazos ya en la observación, donde los sostuvo \texttt{arnes.py}; la tirada siguiente no los tomó (estaban a 103° de su reposo) y \texttt{manipulacion.py -{}-recuperar} los llevó al reposo.
+
+Además de los problemas conocidos de la sección~7 del enunciado, que se evitaron siguiendo sus indicaciones (IP de las manos al revés, registros no contiguos, FORCE\_SET de fábrica, error de un dedo), el trabajo destapó estos:
+\begin{itemize}
+    \item \textbf{El URDF y el robot difieren} $\sim$5.4° en la inclinación del torso de pie, y el marco de los brazos está $\sim$2° girado; la cuerda tensa tira del torso (un tirón al volver a reposo lo inclinó 5.1°).
+    \item \textbf{El yaw de la IMU deriva}: $-0.6$ a +0.4°/min con el robot quieto y hasta $-3.5$°/min el 17 de noviembre; el vigilante le resta la deriva medida con los ArUco.
+    \item \textbf{La profundidad de la D435i} mide un 2--3~\% de más a 1~m, ve mal las tapas claras (con un hueco, o partidas) y dos veces se quedó parada sin avisar.
+    \item \textbf{La mano}: el táctil no responde por Modbus TCP; los dedos en reposo marcan su flexión (hasta 492~gf); hay lecturas corruptas de fuerza, y 1--3 por tirada tardan hasta 1~s. Reescribir el FORCE\_SET desbloquea los dedos (el reapriete hacía trepar los objetos). Y el brazo se corre hasta 9~mm al cerrar la mano, por el rozamiento estático de las juntas.
+\end{itemize}

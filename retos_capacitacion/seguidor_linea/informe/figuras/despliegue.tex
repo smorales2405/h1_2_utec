@@ -1,0 +1,20 @@
+% Despliegue: procesos en el PC2 del robot, marcha de Unitree, mando y portátil.
+\begin{tikzpicture}[every node/.append style={font=\scriptsize}]
+  \fill[GrisUTEC!8, rounded corners=3pt] (1.25,0.95) rectangle (11.15,-3.4);
+  \node[anchor=north west, font=\footnotesize\bfseries] at (1.35,0.9) {PC2 del robot};
+  \node[bloqueL, text width=1.7cm, font=\scriptsize] (cam) at (0,-0.35) {\footnotesize Cámara\\ RealSense D435i, USB, en la cabeza};
+  \node[bloque, fill=white, text width=3.6cm, align=left, font=\scriptsize] (srv) at (3.65,-0.35)
+    {\texttt{camara\_servidor.py}\\ Como root: IR izquierdo de $640\times480$ a 30 fps, sin emisor};
+  \node[bloqueC, text width=4.0cm, align=left, font=\scriptsize] (seg) at (8.55,-0.35)
+    {\texttt{seguidor\_linea.py}\\ Como \texttt{unitree}: percepción, estimación, control, supervisor y registro};
+  \node[bloqueG, text width=3.2cm, font=\scriptsize] (loco) at (8.55,-2.6) {\footnotesize Marcha de Unitree\\ FSM 201 (alto nivel)};
+  \node[bloqueL, text width=3.0cm, font=\scriptsize] (port) at (8.55,2.0) {\footnotesize Portátil\\ despliegue y análisis};
+  \node[bloqueL, text width=1.8cm, font=\scriptsize] (mando) at (12.6,-2.6) {\footnotesize Mando\\ L2 + B: parada};
+  \draw[flecha] (cam) -- (srv);
+  \draw[flecha] (srv) -- node[rotulo, above] {ZMQ} node[rotulo, below] {1 ms} (seg);
+  \draw[flecha] ($(seg.south)+(-0.9,0)$) -- node[rotulo, left] {\texttt{Move} a 20 Hz} ($(loco.north)+(-0.9,0)$);
+  \draw[flecha] ($(loco.north)+(0.9,0)$) -- node[rotulo, right] {IMU, FSM} ($(seg.south)+(0.9,0)$);
+  \draw[flecha] (mando) -- (loco);
+  \draw[flecha, dashed] (port) -- node[rotulo, right] {WiFi: \texttt{rsync} y SSH} (seg);
+  \node[rotulo, anchor=west, align=left] at (1.35,-2.7) {DDS de Unitree por \texttt{eth0}:\\ \texttt{rt/lowstate} y LocoClient (RPC)};
+\end{tikzpicture}

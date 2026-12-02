@@ -1,0 +1,43 @@
+% La estación (sección 4): la del PDF frente a la montada, los objetos y los cuatro niveles.
+\begin{frame}[plain]
+\begin{Lienzo}
+\Cabecera{I · Interpretación del reto}{La estación, los objetos y los niveles}
+\Figura{36}{80}{410}{286}{fig_montaje}
+\Pie{36}{384}{410}{Montaje medido, en el marco del torso: zona de recogida, bandejas A–D y cruces del nivel 1.}
+% PDF frente a lo montado
+\Tabla{470}{80}{p{92bp}p{170bp}p{192bp}}{%
+\FCab
+\CabI{92}{24}{13}{} & \CabI{170}{24}{13}{PDF (sección 4)} & \CabI{192}{24}{13}{Montado}\\\hline
+\FGris
+\CelNI{92}{38}{12.5}{Mesa} & \CelI{170}{38}{12.5}{Tablero blanco mate de 80×50 cm, a 86 cm} & \CelI{192}{38}{12.5}{Carrito negro de 77.8×48.8 cm, a 85.5 cm}\\\hline
+\FBlanca
+\CelNI{92}{38}{12.5}{Distancia d} & \CelI{170}{38}{12.5}{10–35 cm del pecho, fija en la sesión} & \CelI{192}{38}{12.5}{Borde a 0.29 m del torso: d ≈ 14 cm}\\\hline
+\FGris
+\CelNI{92}{38}{12.5}{Zona} & \CelI{170}{38}{12.5}{40×25 cm} & \CelI{192}{38}{12.5}{40×16 cm: lo que se ve y se alcanza}\\\hline
+\FBlanca
+\CelNI{92}{38}{12.5}{Bandejas} & \CelI{170}{38}{12.5}{12×12 cm, a 30 cm de la línea media} & \CelI{192}{38}{12.5}{12×12×4 cm, a 28 cm; A–D por color}\\\hline
+}
+% Objetos
+\Tabla{470}{268}{p{92bp}p{170bp}p{76bp}p{116bp}}{%
+\FCab
+\CabI{92}{24}{13}{Objeto} & \CabI{170}{24}{13}{Color y medidas} & \Cab{76}{24}{13}{Peso} & \CabI{116}{24}{13}{Bandeja}\\\hline
+\FGris
+\CelNI{92}{24}{12.5}{Cubo} & \CelI{170}{24}{12.5}{blanco, 6 cm de lado} & \Cel{76}{24}{12.5}{60.5 g} & \CelI{116}{24}{12.5}{D (naranja)}\\\hline
+\FBlanca
+\CelNI{92}{24}{12.5}{Cilindro} & \CelI{170}{24}{12.5}{azul, Ø 5 × 8 cm} & \Cel{76}{24}{12.5}{32.9 g} & \CelI{116}{24}{12.5}{B (roja)}\\\hline
+\FGris
+\CelNI{92}{24}{12.5}{Prisma} & \CelI{170}{24}{12.5}{naranja, 10×4×4 cm} & \Cel{76}{24}{12.5}{47.8 g} & \CelI{116}{24}{12.5}{A (azul)}\\\hline
+\FBlanca
+\CelNI{92}{24}{12.5}{Esfera} & \CelI{170}{24}{12.5}{gris, Ø 6 cm} & \Cel{76}{24}{12.5}{41.4 g} & \CelI{116}{24}{12.5}{C (blanca)}\\\hline
+}
+% Niveles
+\foreach \x/\n/\txt in {36/1/{Tocar cuatro dianas con la yema del índice: a ≤ 2 cm del centro, ≤ 300 gf y sin pasos.},
+  262/2/{Coger los cuatro, uno a uno, con la mano de su lado y dejarlos quietos en su bandeja.},
+  488/3/{Los cuatro a la vez, dos en el lado contrario; uno se mueve 5–10 cm durante el transporte.},
+  714/4/{Un objeto sobre la cruz central, girado 90°: a ≤ 1.5 cm y ≤ 15° de lo pedido.}}{
+  \Chip{\x}{424}{NIVEL \n}
+  \Parrafo{\x}{462}{210}{Calibri}{14}{16.5}{4E4B4C}{\txt}
+}
+\Chip{780}{424}{MÉRITO}
+\end{Lienzo}
+\end{frame}

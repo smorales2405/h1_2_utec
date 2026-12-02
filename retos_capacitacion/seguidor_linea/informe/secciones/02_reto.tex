@@ -1,0 +1,31 @@
+\section{Descripción del reto}
+\label{sec:reto}
+
+El H1-2 debe caminar siguiendo una cinta de 5~cm pegada en el suelo, usando como única realimentación de posición la cámara RealSense D435i de la cabeza, y detenerse por sí solo en una barra transversal de 60~cm. El robot se mueve con el control de marcha de Unitree mediante \texttt{LocoClient.Move(vx, vy, vyaw)}: el equipo no escribe el control de las piernas, sino el lazo que decide qué velocidades pedir. La cámara está en la cabeza y sin cuello, la imagen se balancea con cada paso, la marcha responde con retardo y deriva, no hay odometría y un error de control en un humanoide de 70~kg es una caída.
+
+Los niveles son acumulativos (Tabla~\ref{tab:niveles} y Figura~\ref{fig:pistas}). Por el espacio disponible, la curva del nivel~2 y los semicírculos del nivel~3 se montaron con 1~m de radio en vez de 2 y 1.2~m. La S del equipo gira 180° a cada lado y cambia de curvatura de golpe, así que es más exigente en curvatura que la del enunciado, que no se probó en el robot.
+
+\begin{table}[!htbp]
+\centering
+\caption{Niveles del reto: qué pone a prueba cada uno, la pista del enunciado y la montada.}
+\label{tab:niveles}
+\renewcommand{\arraystretch}{1.2}
+{\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{1.3cm}|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}p{4.7cm}|}
+\hline
+\textbf{Nivel} & \textbf{Qué pone a prueba} & \textbf{Pista del enunciado} & \textbf{Pista montada} \\ \hline
+1 & Corregir el error inicial de orientación y la deriva; parar sin pasarse más de 30~cm & Recta de 4~m desalineada 10° y barra & Igual; salidas casi alineadas y a $\pm$10° \\ \hline
+2 & Seguir la curvatura con la zona ciega & Recta de 2~m, curva de 90° de radio 2~m, recta de 2~m & Curva de 90° a la derecha de radio $\sim$1~m \\ \hline
+3 & Pérdida momentánea de la línea, cambio de luz y curvatura que cambia de signo & S con radios de 1.2~m, interrupción de 40~cm y 1~m en sombra & Dos semicírculos de 1~m; hueco de 40~cm en la unión; sombra apagando las luces \\ \hline
+4 (mérito) & Detectar la esquina y girar sobre el eje & Esquina de 90°, 2~m de recta y barra & Igual, con la esquina a la derecha \\ \hline
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \input{figuras/pistas}
+    \caption{Pistas montadas vistas desde arriba, a escala. El cuadro discontinuo es la salida y el trazo negro, la barra de fin; en el nivel~3, el hueco de 40~cm en la unión de los semicírculos y la zona en sombra.}
+    \label{fig:pistas}
+\end{figure}
+
+\textbf{Criterio de éxito} (sección~9 del enunciado): el robot llega a la barra sin que el pie salga más de 30~cm de la línea y sin intervención con el mando.

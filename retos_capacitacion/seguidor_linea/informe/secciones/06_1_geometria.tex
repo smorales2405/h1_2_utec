@@ -1,0 +1,84 @@
+\subsection{Geometría de la cámara (6.1)}
+
+\begin{Pregunta}{6.1.1}
+Con los intrínsecos de la sección 3, ¿cuál es el campo de visión vertical del sensor de color y el de los infrarrojos? ¿Cuál conviene para ver más suelo?
+\end{Pregunta}
+
+Con $\mathrm{FOV} = 2\arctan(N/2f)$ y $N=480$ filas: color, $2\arctan(240/603.6) = 43.4$°; infrarrojo, $2\arctan(240/378.8) = 64.7$° (en horizontal, 55.8° y 80.4°). Con la geometría calibrada (6.1.2), cada campo se proyecta sobre el suelo, y las marcas de calibración se vieron en las dos imágenes.
+
+\begin{Respuesta}
+\textbf{Conviene el infrarrojo}: 64.7° de campo vertical frente a 43.4° del color. El IR ve el suelo de 0.10 a 4.07~m por delante de la cámara; el color, de $\sim$0.42 a $\sim$2.62~m.
+\end{Respuesta}
+
+\begin{Pregunta}{6.1.2}
+¿A qué altura y con qué inclinación está la cámara con el robot de pie en FSM 201? Pista: la profundidad de una imagen de suelo vacío es un plano; ajustarlo da altura e inclinación sin cinta métrica.
+\end{Pregunta}
+
+Con \texttt{herramientas/calibrar\_camara.py}, el robot de pie y quieto en FSM 201, se midió de tres formas:
+\begin{itemize}
+    \item \textbf{Plano de la profundidad}, ajustado con RANSAC sobre la mediana de 30 capturas con el emisor encendido: 1.672~m y 53.08°.
+    \item \textbf{Altura con cinta métrica}: 1.66~m.
+    \item \textbf{Inclinación con dos marcas} de cinta a 1.00 y 4.00~m de la puntera: la que las separa 3.00~m en el suelo, 54.10°.
+\end{itemize}
+
+El plano solo se queda 0.8--0.9° corto y sobrestima la altura un 1.4--1.6~\%, con el mismo sesgo en dos calibraciones. La cámara va rígida al torso, cuyo pitch de pie cambió de $-1.08$° a $+1.81$° entre sesiones, así que lo que se conserva es la inclinación \emph{respecto del torso}. A 3.5~m, 1° de error son $\sim$20~cm, por eso la geometría se corrige con la postura lenta de la IMU (6.1.5).
+
+\begin{Respuesta}
+Altura \textbf{1.66~m} (el plano da 1.672~m) e inclinación \textbf{54.10°} bajo la horizontal con el torso a $+1.81$° de pitch, es decir, \textbf{52.3° respecto del torso}; roll $-0.67$°. La puntera queda 2~cm por detrás de la vertical de la cámara.
+\end{Respuesta}
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[b]{\textwidth}
+        \centering
+        \input{figuras/geometria}
+        \caption{Esquema lateral con lo medido.}
+    \end{subfigure}
+
+    \vspace{0.2cm}
+    \begin{subfigure}[b]{0.4\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{calibracion_ir_distancias.png}
+        \caption{Imagen IR de la calibración.}
+    \end{subfigure}
+    \caption{Geometría de la cámara. En (b): distancias del suelo calibradas (amarillo), eje de la cámara y $\pm$30~cm (verde), marca a 1~m y barra a 4~m (magenta) y puntos de la línea (azul).}
+    \label{fig:geometria}
+\end{figure}
+
+\begin{Pregunta}{6.1.3}
+¿A qué distancia empieza a verse el suelo y hasta dónde es útil la imagen? Ese intervalo es el horizonte del controlador.
+\end{Pregunta}
+
+El borde inferior de la imagen IR cae a 0.10~m de la vertical de la cámara, 0.12~m por delante de la puntera, y el superior a 4.07~m; entre sesiones, este último varió de 4.07 a 4.86~m con la postura. La parte útil es menor: una fila del IR cubre $dx/dv = h/(f_y\sin^2\varphi)$ de suelo, $\sim$1.9~cm a 3~m y $\sim$3~cm a 4~m, de modo que la cinta de 5~cm ocupa menos de tres filas más allá de 3~m. En las tiradas, la barra se siguió desde $\sim$2.9~m hasta $\sim$0.3~m, que es la zona ciega efectiva.
+
+\begin{Respuesta}
+El suelo se ve de \textbf{0.10 a 4.07~m}, y la imagen es útil de \textbf{0.20 a 3.0~m}, que es el horizonte del controlador. El punto adelantado del control (0.6~m desde el centro de giro, $\sim$0.46~m delante de la cámara) cae dentro.
+\end{Respuesta}
+
+\begin{Pregunta}{6.1.4}
+¿Cambia la inclinación al caminar? ¿Cuánto oscila por paso?
+\end{Pregunta}
+
+Se midió con la IMU del torso, solidaria a la cámara, en los recorridos grabados (\texttt{herramientas/analizar\_dataset.py}). Andando, el pitch medio del torso baja 0.5--1.0° respecto de estar de pie: la cámara mira $\sim$2° menos hacia abajo que en la calibración, lo que son $\sim$40~cm a 3.5~m. Con cada paso, a 1.33--1.46~Hz, el roll oscila 3--3.5° y el pitch 2.4--3° de pico a pico. Con el robot quieto, el ruido del detector es de 0.1~cm y 0.06°: lo que se mide andando es movimiento real.
+
+\begin{Respuesta}
+Sí: la inclinación media cambia 0.5--1° al andar, y oscila 2.4--3° en pitch y 3--3.5° en roll por paso. En la línea medida, eso es $\sim$1~cm y $\sim$1° por paso.
+\end{Respuesta}
+
+\begin{Pregunta}{6.1.5}
+¿Cómo se pasa de un píxel a un punto del suelo en el marco del robot? Pista: homografía o proyección inversa sobre el plano del suelo.
+\end{Pregunta}
+
+Por proyección inversa sobre el plano del suelo (\texttt{seguidor/geometria.py}). El rayo del píxel $(u,v)$ se gira al marco del suelo y se corta con el plano $z=-h$:
+
+\begin{gather*}
+\mathbf{r}_c = \begin{bmatrix} \dfrac{u-c_x}{f_x} & \dfrac{v-c_y}{f_y} & 1 \end{bmatrix}^\top, \qquad
+\mathbf{r}_s = R_{\mathrm{IMU}}(\phi,\vartheta)\,R_{\mathrm{IMU}}(\phi_0,\vartheta_0)^\top\,R_{\mathrm{cal}}\;\mathbf{r}_c,\\[4pt]
+\begin{bmatrix} x \\ y \end{bmatrix} = \frac{-h}{r_{s,z}} \begin{bmatrix} r_{s,x} \\ r_{s,y} \end{bmatrix},
+\end{gather*}
+
+\noindent donde $R_{\mathrm{cal}}$ es la orientación calibrada, $(\phi_0,\vartheta_0)$ el roll y el pitch del torso al calibrar y $(\phi,\vartheta)$ los actuales filtrados con una media de 1.5~s, que sigue la postura y no el paso. El origen es la vertical de la cámara sobre el suelo, con $x$ hacia delante e $y$ a la izquierda. Con la transformación inversa se construye una vista desde arriba de 1~cm por píxel, que, al ser el suelo un plano, equivale a una homografía. En los recorridos con la marca a 1~m y la barra a 4~m, su separación de 3.00~m salía con un error del $-8$ al $-16$~\% con la geometría fija y del $-2$ al $-4$~\% con la corrección de postura.
+
+\begin{Respuesta}
+Proyección inversa sobre el plano del suelo con la geometría calibrada y la postura lenta del torso (roll y pitch de la IMU con media de 1.5~s). Con ella se construye una vista desde arriba de 1~cm/píxel, y el error de distancia baja de $-8\ldots-16$~\% a $-2\ldots-4$~\%.
+\end{Respuesta}

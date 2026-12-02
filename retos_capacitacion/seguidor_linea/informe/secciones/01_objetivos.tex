@@ -1,0 +1,15 @@
+\section{Objetivos}
+
+\textbf{Objetivo general.} Diseñar, implementar y validar un sistema de seguimiento de línea en lazo cerrado para el Unitree H1-2, con percepción en la cámara D435i, control sobre \texttt{LocoClient} y supervisión de seguridad, que recorra la pista de los cuatro niveles hasta el nivel más alto posible y deje un registro medible de su desempeño.
+
+\textbf{Objetivos específicos.}
+\begin{itemize}
+    \item Caracterizar la geometría de la cámara (altura, inclinación, zona ciega y alcance útil) con medidas propias.
+    \item Construir un conjunto de datos propio, con imágenes e IMU sincronizadas, y desarrollar sobre él la percepción sin mover el robot.
+    \item Entregar desde la percepción la posición y la orientación de la línea en coordenadas del suelo, con una medida de confianza.
+    \item Diseñar la ley de control que convierte esa medida en $v_x$, $v_y$ y $v_{yaw}$, justificada con la dinámica medida del robot.
+    \item Implementar un supervisor con estados explícitos y un vigilante que detenga el robot ante cualquier fallo.
+    \item Validar en el robot real con métricas objetivas y documentar lo hecho, lo medido y lo que falló.
+\end{itemize}
+
+El código, la configuración y la documentación de trabajo están en \texttt{retos\_capacitacion/seguidor\_linea/} del repositorio del equipo, y los registros de cada tirada, en su carpeta \texttt{datos/}.

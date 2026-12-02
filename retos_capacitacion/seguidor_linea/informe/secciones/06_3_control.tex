@@ -1,0 +1,139 @@
+\subsection{Dinámica del robot y control (6.3)}
+
+\begin{Pregunta}{6.3.1}
+¿Cuánto tarda el robot en empezar a girar desde que se manda un escalón de $v_{yaw}$? ¿Y en alcanzar la velocidad pedida? Medirlo con la IMU, igual que se midió la deriva en \texttt{cuadrado.py}.
+\end{Pregunta}
+
+Se mandaron escalones de $v_{yaw}$ en lazo abierto con \texttt{herramientas/escalon\_vyaw.py}, con el robot quieto y andando a 0.2~m/s, y se registró \texttt{rt/lowstate} a 100~Hz. El análisis (\texttt{analizar\_escalon.py}) da dos medidas. El \textbf{retardo efectivo} es donde la recta de régimen del yaw corta el cero, y recoge el tiempo muerto más media subida. $t_{63}$ y $t_{90}$ se miden sobre $g_z$ filtrada con una media centrada de un periodo de paso (Tabla~\ref{tab:escalones}). A $v_x=0$ el giro incluye arrancar la marcha; el caso del seguidor, que siempre anda, es el de 0.2~m/s. Andando no hay zona muerta, y el rumbo deriva 1.2--1.7°/s a la izquierda.
+
+\begin{table}[!htbp]
+\centering
+\caption{Respuesta a escalones de $v_{yaw}$ (primer escalón de cada prueba).}
+\label{tab:escalones}
+\renewcommand{\arraystretch}{1.15}
+{\footnotesize
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Prueba} & \textbf{Orden} & \textbf{Ganancia} & \textbf{Retardo ef.} & \textbf{$t_{63}$} & \textbf{$t_{90}$} \\ \hline
+Quieto ($v_x=0$) & $\pm0.30$~rad/s & 0.95--0.96 & 0.47--0.53~s & 0.43--0.58~s & 0.87--0.96~s \\ \hline
+\textbf{Andando ($v_x=0.2$)} & $+0.30$~rad/s & \textbf{0.94} & \textbf{0.31~s} & \textbf{0.48~s} & \textbf{1.23~s} \\ \hline
+\textbf{Andando ($v_x=0.2$)} & $+0.15$~rad/s & \textbf{1.04} & \textbf{0.46~s} & \textbf{0.64~s} & \textbf{0.78~s} \\ \hline
+\end{tabular}}
+\end{table}
+
+\begin{Respuesta}
+Andando, el robot empieza a girar con un \textbf{retardo efectivo de 0.30--0.45~s}, llega al 63~\% en 0.48--0.64~s y al 90~\% en 0.8--1.2~s, con ganancia 0.94--1.04. Para de girar con $t_{63}\approx0.5$~s. Además, el rumbo deriva 1.2--1.7°/s a la izquierda.
+\end{Respuesta}
+
+\begin{Pregunta}{6.3.2}
+¿Qué latencia total hay entre que la línea se mueve en la imagen y que el robot reacciona? Sumar cámara, procesamiento, RPC y respuesta de la marcha.
+\end{Pregunta}
+
+\begin{table}[!htbp]
+\centering
+\caption{Presupuesto de latencia, de la imagen a la reacción del robot.}
+\label{tab:latencia}
+\renewcommand{\arraystretch}{1.15}
+{\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{5.6cm}|c|>{\raggedright\arraybackslash}p{5.4cm}|}
+\hline
+\textbf{Tramo} & \textbf{Tiempo} & \textbf{Cómo se midió} \\ \hline
+Cámara, servidor y ZMQ hasta el control & 17~ms (máx. 34~ms) & Edad del fotograma en cada orden \\ \hline
+Percepción & 5--6~ms (p95 9--13~ms) & Tiempo de proceso en las tiradas \\ \hline
+Espera al siguiente ciclo (20~Hz) & 0--50~ms & Periodo del lazo \\ \hline
+RPC de \texttt{Move} & 0.5~ms & Tiempo de la llamada \\ \hline
+Respuesta de la marcha & 0.30--0.45~s & Retardo efectivo andando (6.3.1) \\ \hline
+\textbf{Total} & \textbf{$\sim$0.35--0.5~s} & \\ \hline
+\end{tabular}}
+\end{table}
+
+\begin{Respuesta}
+La latencia total es de \textbf{0.35--0.5~s}, y el 85--90~\% lo pone la marcha. Cámara, percepción, lazo y RPC suman $\sim$50~ms. A 0.2~m/s, 0.4~s son 8~cm de avance antes de que el robot empiece a corregir.
+\end{Respuesta}
+
+\begin{Pregunta}{6.3.3}
+Con esa latencia y el horizonte de 6.1, ¿qué ley de control tiene sentido? Punto de partida: seguimiento por punto de mira (pure pursuit) frente a un proporcional derivativo sobre desplazamiento y ángulo.
+\end{Pregunta}
+
+Con $\sim$0.4~s de retardo, una ley que reacciona al error presente, como un PD sobre desplazamiento y ángulo, corrige tarde y tiende a oscilar si se sube la ganancia. El \textbf{pure pursuit} mira la línea por delante, anticipa las curvas que la cámara ve antes de llegar y tiene un solo parámetro geométrico, $L$. No se implementó un PD para compararlo en el robot. Lo medido cambió dos cosas (Figura~\ref{fig:pure_pursuit}):
+
+\begin{itemize}
+    \item La ley se calcula desde el \textbf{centro de giro}, $\sim$14~cm detrás de la cámara: aplicada en la cámara, recortaba $\sim$20~cm la S en el simulador.
+    \item Se aplica sobre la \textbf{dirección real de avance}, 7.5° a la izquierda del eje de la cámara (6.3.4), y con la velocidad real, 1.14 veces la mandada.
+\end{itemize}
+
+\begin{figure}[!htbp]
+    \centering
+    \Diapositiva[0.36\textwidth]{11}{520}{70}{812}{318}
+    \caption{Pure pursuit desde el centro de giro. $\alpha$ es el ángulo entre la dirección real de avance y el punto adelantado, a $L=0.6$~m.}
+    \label{fig:pure_pursuit}
+\end{figure}
+
+\begin{gather*}
+v_{yaw} = \frac{2\,v\,\sin\alpha}{L} + \omega_{\mathrm{sesgo}}, \qquad v = \max(1.14\,v_x,\ 0.18~\mathrm{m/s}),\\
+L = 0.6~\mathrm{m}, \qquad \omega_{\mathrm{sesgo}} = -0.026~\mathrm{rad/s},
+\end{gather*}
+
+\noindent donde $\omega_{\mathrm{sesgo}}$ compensa la deriva medida y 0.18~m/s es la velocidad por debajo de la cual la marcha no anda. $L$ se eligió en un simulador de lazo cerrado que reproduce la marcha medida (retardo, deriva, avance en diagonal, centro de giro y balanceo) sobre las pistas del enunciado (Tabla~\ref{tab:L}). Con $L=0.6$~m aguantó 14/14 tiradas en cada variante: el doble de retardo, el doble de deriva, menos ganancia de giro, otro avance en diagonal y todo lo peor a la vez (error máximo de los pies de 20~cm).
+
+\begin{table}[!htbp]
+\centering
+\caption{Elección de $L$ en el simulador (nivel~3, media escala).}
+\label{tab:L}
+\renewcommand{\arraystretch}{1.15}
+{\footnotesize
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{$L$} & \textbf{Error máximo de los pies} & \textbf{Tiradas con éxito, peor marcha a la vez} \\ \hline
+1.0~m & 15.7~cm & -- \\ \hline
+0.8~m & 9.6~cm & 10/14 \\ \hline
+\textbf{0.6~m} & \textbf{5.6~cm} & \textbf{14/14} \\ \hline
+\end{tabular}}
+\end{table}
+
+\begin{Respuesta}
+\textbf{Pure pursuit} desde el centro de giro y sobre la dirección real de avance, con $L=0.6$~m y una compensación fija de la deriva de $-0.026$~rad/s. Con $\sim$0.4~s de retardo hay que mirar por delante, y 0.6~m es el $L$ más corto que deja margen dentro del horizonte medido.
+\end{Respuesta}
+
+\begin{Pregunta}{6.3.4}
+El humanoide puede desplazarse de lado: ¿conviene corregir con $v_y$, con $v_{yaw}$ o con ambos? Justificar con una prueba.
+\end{Pregunta}
+
+Se corrigió \textbf{solo con $v_{yaw}$} ($v_y=0$). La prueba es la del avance real. En los recorridos grabados andando solo con $v_x$, la línea vista desde la cámara es $y=a+\tan\theta\,x$, y si la cámara avanza a $v$ en la dirección $\varphi$ y el robot gira a $\omega$ alrededor de un punto a $d$ por detrás,
+
+\[
+\frac{da}{dt} = v\,(\theta-\varphi) - d\,\omega .
+\]
+
+La regresión en los cuatro recorridos fiables dio $v=0.228$~m/s para $v_x=0.2$ (un 14~\% más), $\varphi=7.5\pm1.0$° a la izquierda y $d$ de 8 a 18~cm: el robot \textbf{avanza en diagonal}, con $\sim$3~cm/s de deriva lateral. Se podía compensar con $v_y\approx-0.03$~m/s, o apuntando con $v_{yaw}$ la dirección de avance, en vez del eje de la cámara, al punto adelantado. Se eligió lo segundo, que solo depende de la medida del avance y no de la respuesta a $v_y$, que no se había caracterizado. En el nivel~1, el error lateral medio fue de 0.8--4.4~cm, pero el cuerpo va y para girado $\sim$7.5° respecto de la línea.
+
+\begin{Respuesta}
+Con \textbf{$v_{yaw}$}, apuntando la dirección real de avance (7.5° a la izquierda del eje de la cámara) al punto adelantado; $v_y=0$.
+\end{Respuesta}
+
+\begin{Pregunta}{6.3.5}
+¿Cómo debe bajar $v_x$ con la curvatura y con la confianza?
+\end{Pregunta}
+
+\begin{gather*}
+v_x = 0.4\cdot\text{escala}\cdot\frac{1}{1+0.5\,|\kappa|}\cdot h(c)\cdot\max(0.3,\cos\alpha)\cdot f_{\mathrm{barra}},\\[4pt]
+h(c)=\begin{cases}0 & c<0.3\\ \dfrac{c-0.3}{0.5-0.3} & 0.3\le c\le0.5\\ 1 & c>0.5\end{cases}
+\qquad
+f_{\mathrm{barra}}=\begin{cases}0.6 & \text{a menos de 1.6~m de la barra}\\ 1 & \text{en otro caso}\end{cases}
+\end{gather*}
+
+La curvatura es la que se va a pedir, $\kappa=2\sin\alpha/L$, y no la del ajuste, que en las curvas cerradas la sobrestima y frenaba el robot hasta 0.06~m/s; en la curva de 1~m, $v_x$ baja a $\sim$2/3. El umbral de velocidad plena se bajó de 0.7 a 0.5 de confianza, porque con reflejos la cinta daba 0.5--0.6. Como la marcha no anda por debajo de $\sim$0.18~m/s, cuando el giro no cabe a esa velocidad y $|\alpha|>25$°, el robot \textbf{para y gira en el sitio} hasta 12.5°. Las órdenes pasan por rampas de 0.5~m/s$^2$ y 1~rad/s$^2$.
+
+\begin{Respuesta}
+$v_x$ se divide por $1+0.5|\kappa|$ con la curvatura pedida, se multiplica por una rampa de confianza (nula por debajo de 0.3 y plena desde 0.5) y por $\cos\alpha$, y baja a 0.6 cerca de la barra. Si la curva no cabe a la velocidad mínima de la marcha, el robot para y gira en el sitio.
+\end{Respuesta}
+
+\begin{Pregunta}{6.3.6}
+¿Qué frecuencia de envío de \texttt{Move} usar, y qué pasa si el lazo va más rápido que la cámara?
+\end{Pregunta}
+
+\texttt{Move} se envía a 20~Hz, como \texttt{cuadrado.py}, con duración de 1~s, de modo que si el programa calla el robot para en 1~s. Es más rápido que la respuesta de la marcha ($t_{63}\approx0.5$~s), así que enviar más a menudo no mejora nada. La cámara va a 30~Hz y la percepción procesa todos los fotogramas. En cada ciclo el control usa la \textbf{última estimación llevada al instante actual} con el yaw de la IMU y la estima de avance (6.4.2): un fotograma no se cuenta dos veces, y los ciclos sin fotograma nuevo usan la predicción, no la medida vieja. La edad del fotograma se registra en cada orden (17~ms de mediana), y $v_{yaw}$ varía 0.01--0.02~rad/s entre ciclos.
+
+\begin{Respuesta}
+\texttt{Move} a \textbf{20~Hz} con duración de 1~s. Si el lazo va más rápido que la cámara, los ciclos intermedios usan la estimación llevada al instante actual con la IMU, y ningún fotograma se cuenta dos veces.
+\end{Respuesta}

@@ -1,0 +1,23 @@
+% La decisión que cambia la arquitectura del PDF: el cuerpo de pie en el arnés por rt/lowcmd en vez de la marcha.
+\begin{frame}[plain]
+\begin{Lienzo}
+\Cabecera{II · Arquitectura (sección 5)}{Decisión: de pie en el arnés por rt/lowcmd}
+\Foto{36}{82}{196}{300}{arnes_lado}
+\Foto{242}{82}{196}{300}{arnes_colgado}
+\Pie{36}{400}{402}{El H1-2 de pie ante la mesa, en el pórtico con polipasto (izq.), y su sujeción al gancho (der.).}
+\Recuadro{36}{432}{402}{73}
+\Acento{36}{432}{505}
+\Parrafo{52}{453}{378}{Calibri}{14.5}{17.5}{000000}{\textbf{Autorizada por el instructor (15 oct):} la sección 10 pide solo \texttt{rt/arm\_sdk}; el cambio se acordó tras medir los pasos.}
+\Fila{462}{82}{462}{74}{PROBLEMA}{Con \texttt{rt/arm\_sdk} (FSM 201) la marcha compensa los brazos: \textbf{ninguno de 11 intentos} pasó del tramo 4 de 34; 8 acabaron en un paso, 2 antes de mover el brazo.}
+\Fila{462}{164}{462}{74}{CAMBIO}{Las 27 juntas por \texttt{rt/lowcmd} a 500 Hz (\texttt{arnes.py}): piernas en su postura con par de sostén, estabilizador de la IMU en los tobillos y la cuerda como seguro.}
+\Fila{462}{246}{462}{56}{RESULTADO}{De pie con la cuerda floja: las piernas no andan, \textbf{0 pasos en todas las tiradas}.}
+\Recuadro{462}{314}{462}{191}
+\Acento{462}{314}{505}
+\Cuerpo{478}{336}{436}{13.5}{%
+\Sub{Se mantiene de la sección 10}\Esp{2}
+\Vin{Movimientos de ≥ 8 s y ≤ 0.5 rad/s; FORCE\_SET ≤ 800 gf y corte a 1200 gf.}
+\Vin{Salida segura por giro > 5°, inclinación > 10°, choque, fuerza, cámara o mano sin respuesta.}\Esp{8}
+\Sub{Cambia}\Esp{2}
+\Vin{kp de los brazos, los probados en el Hito 0: el hombro, hasta 280 (la sección 10 pide ≤ 150).}}
+\end{Lienzo}
+\end{frame}

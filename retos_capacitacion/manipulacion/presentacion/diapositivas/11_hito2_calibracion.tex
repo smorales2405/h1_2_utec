@@ -1,0 +1,32 @@
+% Hito 2: calibración cámara–torso con el propio robot (marcadores en el dorso de las manos).
+\begin{frame}[plain]
+\begin{Lienzo}
+\Cabecera{IV · Hito 2}{Hito 2: dónde está la cámara}
+\Foto{36}{82}{400}{225}{arucos_manos}
+\Pie{36}{325}{400}{Un ArUco en el dorso de cada mano: la cámara los ve en 32 poses fijas, sin choques en el gemelo.}
+\Tabla{36}{360}{p{200bp}p{200bp}}{%
+\FCab
+\CabI{200}{24}{13}{Medida} & \CabI{200}{24}{13}{Valor}\\\hline
+\FGris
+\CelI{200}{24}{12.5}{Muestras} & \CelN{200}{24}{12.5}{32 de 32 poses}\\\hline
+\FBlanca
+\CelI{200}{24}{12.5}{Residuo medio} & \CelN{200}{24}{12.5}{1.57 px · 1.7 mm}\\\hline
+\FGris
+\CelI{200}{24}{12.5}{Cámara frente al URDF} & \CelN{200}{24}{12.5}{13.9 mm y 2.25°}\\\hline
+\FBlanca
+\CelI{200}{24}{12.5}{Manos a 0 frente al modelo} & \CelN{200}{24}{12.5}{de 2.2–3.0 a 0.9–1.0 cm}\\\hline
+\FGris
+\CelI{200}{24}{12.5}{En el gemelo (verdad conocida)} & \CelN{200}{24}{12.5}{1.3 mm y 0.07°}\\\hline
+}
+\Doc{460}{82}{464}{174}{gemelo_vs_real.png}
+\Pie{460}{274}{464}{El gemelo sobre la imagen real (izq.) y visto por su cámara virtual (der.): mesa, ArUco, asas y manos coinciden a pocos píxeles.}
+\Recuadro{460}{310}{464}{195}
+\Acento{460}{310}{505}
+\Cuerpo{478}{332}{436}{13.5}{%
+\Sub{Lo que enseñó}\Esp{3}
+\Vin{Hay que ajustar con las juntas \textbf{medidas}: con las mandadas, el residuo sube a 8.1 mm.}\Esp{3}
+\Vin{Los 2° están en los brazos, no en la cámara: la calibración lleva la cámara al marco de los brazos, que es el que importa para coger.}\Esp{3}
+\Vin{La profundidad mide \textasciitilde2 \% de más a 1 m: la mesa se escala con la distancia medida entre sus ArUco (71.6 cm).}\Esp{3}
+\Vin{Fichero con fecha: \texttt{config/calibracion\_20261017\_1944.yaml}.}}
+\end{Lienzo}
+\end{frame}

@@ -1,0 +1,52 @@
+% Supervisor: máquina de estados explícita, vigilante y salida segura (sección 10).
+\begin{frame}[plain]
+\begin{Lienzo}
+\Cabecera{IV · Hito 3}{Supervisor, vigilante y salida segura}
+\tikzset{estado/.style={bloque,minimum width=112bp,minimum height=32bp,font=\FuenteCalibri\bfseries\fontsize{12.5bp}{12.5bp}\selectfont,inner sep=2bp},
+         transicion/.style={rotulo,text=black,fill=white,inner sep=1.5bp}}
+% Fila 1: entrada (de derecha a izquierda) y salida
+\node[estado,fill=GrisClaroUTEC!55] (ent) at (360,104) {ENTRADA};
+\node[estado,fill=GrisClaroUTEC!55] (mns) at (226,104) {MANOS};
+\node[estado,fill=GrisClaroUTEC!55] (aob) at (92,104) {A\_OBSERVACIÓN};
+\node[estado,fill=GrisClaroUTEC!55] (sal) at (494,104) {SALIDA};
+% Fila 2: ver, planificar y acercarse
+\node[estado,fill=CianUTEC,draw=black] (obs) at (92,176) {OBSERVAR};
+\node[estado,fill=CianUTEC,draw=black] (pla) at (226,176) {PLANIFICAR};
+\node[estado,fill=CianUTEC!45] (mov) at (360,176) {MOVER};
+\node[estado,fill=CianUTEC!45] (des) at (494,176) {DESCENSO};
+% Fila 3: coger, llevar y volver (de derecha a izquierda)
+\node[estado,fill=CianUTEC!45] (cer) at (494,256) {CERRAR};
+\node[estado,fill=CianUTEC!45] (tra) at (360,256) {TRANSPORTE};
+\node[estado,fill=CianUTEC!45] (sol) at (226,256) {SOLTAR};
+\node[estado,fill=CianUTEC!45] (vol) at (92,256) {VOLVER};
+% Fila 4: fin
+\node[estado,fill=GrisUTEC,text=white] (seg) at (300,326) {SALIDA\_SEGURA};
+\node[estado,fill=CianUTEC!45] (fin) at (494,326) {FIN};
+\draw[flecha] (ent) -- (mns); \draw[flecha] (mns) -- (aob); \draw[flecha] (aob) -- (obs);
+\draw[flecha] (obs) -- (pla); \draw[flecha] (pla) -- (mov); \draw[flecha] (mov) -- (des); \draw[flecha] (des) -- (cer);
+\draw[flecha] (cer) -- (tra); \draw[flecha] (tra) -- (sol); \draw[flecha] (sol) -- (vol);
+\draw[flecha] (vol) -- node[transicion,right=3bp] {siguiente objeto} (obs);
+\draw[flecha] (pla.north) -- ++(0,-12) -| node[transicion,pos=0.25,above=0bp] {nada más que coger} (sal.south);
+\draw[flecha] (sal.east) -- ++(24,0) |- (fin.east);
+\draw[flecha] (seg) -- (fin);
+\Nota{36}{372}{560}{Desde cualquier estado, SALIDA\_SEGURA si salta el vigilante o se pulsa ESPACIO. De CERRAR a TRANSPORTE, solo con el agarre comprobado. El nivel 1 y el toque de prueba usan TOCAR y MESA.}
+\Recuadro{36}{412}{560}{93}
+\Acento{36}{412}{505}
+\Parrafo{52}{433}{536}{Calibri}{14.5}{17.5}{000000}{\textbf{Salida segura} (amplía la del PDF): congelar el brazo, abrir la mano, subir a la altura segura, ir a la observación y al reposo con los brazos a 0, y solo entonces bajar el peso. Con el peso a 0 sobre la mesa, el brazo la barrería.}
+% Vigilante
+\Recuadro{620}{82}{304}{423}
+\Acento{620}{82}{505}
+\Cuerpo{638}{104}{276}{13.5}{%
+\Sub{El vigilante: salida segura si}\Esp{3}
+\Vin{Giro del cuerpo > 5°: el yaw de la IMU sin su deriva, medida con los ArUco de la mesa.}
+\Vin{Roll o pitch > 10°.}
+\Vin{Error del brazo > 0.25 rad (choque).}
+\Vin{Fuerza > 1200 gf en 3 lecturas.}
+\Vin{Cámara sin fotogramas 1 s; mano sin respuesta 0.5 s; \texttt{lowstate} viejo 0.5 s; motor en fallo.}
+\Vin{Una pierna a más de 0.10 rad de su postura (un paso).}
+\Vin{Excepción, Ctrl+C o \texttt{arnes.py} que para.}\Esp{8}
+\Sub{Sección 10 en el código}\Esp{3}
+\Vin{Para mover hay que escribir la palabra de confirmación.}
+\Vin{Los límites, en \texttt{config/manipulacion.yaml}, no en el código.}}
+\end{Lienzo}
+\end{frame}

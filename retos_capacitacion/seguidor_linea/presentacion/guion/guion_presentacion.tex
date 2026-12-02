@@ -1,0 +1,390 @@
+% !TeX program = xelatex
+% Guion literal de la presentación del seguidor de línea (socialización de los retos técnicos).
+% Compilar desde esta carpeta con ./compilar.sh: tiempos.py calcula los tiempos (tiempos.tex) y
+% XeLaTeX compila con las fuentes de ../fuentes.
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[a4paper,top=2.2cm,bottom=2.2cm,left=2.3cm,right=2.3cm,headheight=15pt]{geometry}
+\usepackage{xcolor}
+\usepackage{array,booktabs,longtable}
+\usepackage{ragged2e}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\setlist{before=\RaggedRight}
+\setmainfont{Carlito}[Path=../fuentes/,Extension=.ttf,
+  UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\definecolor{CianUTEC}{HTML}{00E1FF}
+\definecolor{GrisUTEC}{HTML}{4E4B4C}
+\definecolor{GrisRecorte}{HTML}{8A8788}
+% Sin partición de palabras: los patrones cargados son los ingleses.
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+% Sin partición, el \RaggedRight de ragged2e necesita margen para no dejar líneas largas.
+\tolerance=2000 \emergencystretch=3em
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{GrisUTEC}Guion · Socialización de los retos técnicos – Unitree H1-2}
+\fancyhead[R]{\small\color{GrisUTEC}Seguidor de línea}
+\fancyfoot[C]{\small\color{GrisUTEC}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Tiempos calculados por tiempos.py (si aún no existe, los tramos salen como «–»).
+\IfFileExists{tiempos.tex}{\input{tiempos.tex}}{%
+  \def\TiempoTotal{–}\def\TiempoSinRecortes{–}\def\PalabrasTotal{–}\def\NumClics{–}
+  \def\TiempoVideos{–}\def\PPM{150}\def\MapaDeTiempos{}\def\Reparto{}}
+\newcounter{bloque}
+\newcommand{\Tramo}{\ifcsname tramo\arabic{bloque}\endcsname\csname tramo\arabic{bloque}\endcsname\else –\fi}
+
+% Recuadro de una diapositiva, de la parte de un ponente o de un vídeo: {diapositiva}{título}{ponente}
+\newtcolorbox{Bloque}[3]{enhanced,colback=white,colframe=GrisUTEC,
+  boxrule=0.6pt,arc=2pt,left=10pt,right=10pt,top=8pt,bottom=8pt,before skip=10pt,
+  code={\stepcounter{bloque}},
+  title={\textbf{Diapositiva #1 · #2}\hfill \textbf{#3} · \Tramo},
+  fonttitle=\normalsize,coltitle=white,colbacktitle=GrisUTEC}
+% Texto que se dice, en letra grande para leer de pie.
+\newcommand{\Texto}{\fontsize{15}{24}\selectfont\RaggedRight\setlength{\parskip}{9pt}}
+% Frase recortable si en el ensayo falta tiempo.
+\newcommand{\Recorte}[1]{{\color{GrisRecorte}\itshape #1}}
+% Avanzar la diapositiva; el argumento opcional es el ponente que sigue, si cambia.
+\newcommand{\Clic}[1][]{\par\vspace{2pt}\hfill\if\relax\detokenize{#1}\relax\else
+  {\small\bfseries\color{GrisUTEC}sigue #1}\enspace\fi\colorbox{CianUTEC}{\small\bfseries CLIC →}}
+% Pasar la palabra sin cambiar de diapositiva.
+\newcommand{\Pasa}[1]{\par\vspace{2pt}\hfill\colorbox{GrisUTEC!15}{\small\bfseries PASA A #1 →}}
+% Abrir el vídeo de un nivel: {nivel}{duración en s}
+\newcommand{\Video}[2]{{\normalsize\colorbox{GrisUTEC}{\color{white}\small\bfseries
+  PULSAR «Vídeo nivel #1» · #2 s}\enspace\color{GrisUTEC}\small aceptar el aviso del visor; mientras corre:\par
+  \vspace{4pt}}}
+
+\begin{document}
+\RaggedRight
+{\LARGE\bfseries Guion de la presentación del seguidor de línea\par}
+\vspace{4pt}
+{\large\color{GrisUTEC}\raggedright Seguimiento autónomo de línea con el humanoide Unitree H1-2 · Socialización de los retos técnicos – Unitree H1-2 · 13 de noviembre de 2026\par}
+\vspace{2pt}
+{\color{GrisUTEC}Miguel Olortegui · Sergio Morales · Axel Cespedes\par}
+\vspace{12pt}
+
+\textbf{Cómo usarlo}
+\begin{itemize}[leftmargin=14pt,itemsep=2pt,topsep=2pt]
+\item Cada recuadro es una diapositiva, la parte de un ponente o un vídeo, en el mismo orden que el PDF. A la derecha del título, quién habla y cuándo. Al terminar el texto, \colorbox{CianUTEC}{\small\bfseries CLIC →} (\NumClics{} en total); \colorbox{GrisUTEC!15}{\small\bfseries PASA A …} es dar la palabra sin cambiar de diapositiva.
+\item \textbf{Reparto propuesto}, según los roles de la diapositiva 2: \textbf{Miguel} abre, presenta el reto (1–4) y después la seguridad, el simulacro y las tiradas (12–14); \textbf{Sergio}, la arquitectura y el desarrollo (5–11); \textbf{Axel}, los resultados por nivel y la síntesis (15–23). En la diapositiva 2, cada uno presenta su rol.
+\item Duración estimada a \PPM{} palabras por minuto, contando las cifras como se dicen, con una pausa de 1 s en cada cambio y los cuatro vídeos enteros (\TiempoVideos): \textbf{\TiempoTotal} con todo el texto y \textbf{\TiempoSinRecortes} sin las frases recortables. No hay límite de tiempo; si en el ensayo cada uno habla más rápido o más lento, la proporción se mantiene.
+\item Las frases en \Recorte{gris y cursiva} son recortables: se pueden saltar sin que el resto pierda sentido.
+\item Al final están las preguntas probables, con quién responde cada una.
+\end{itemize}
+
+\textbf{Antes de empezar, en el equipo de la sala}
+\begin{itemize}[leftmargin=14pt,itemsep=2pt,topsep=2pt]
+\item Abrir \texttt{main.pdf} desde la carpeta \texttt{presentacion/}: los botones abren \texttt{videos/nivelN.mp4} con una ruta relativa al PDF.
+\item Probar los cuatro botones (diapositivas 15, 16, 18 y 19). El visor pregunta antes de abrir el vídeo; aceptar. Si no se abren, tener \texttt{videos/} abierto en el explorador para lanzarlos a mano, o comentar las fotos de la diapositiva con el mismo texto.
+\item Pantalla completa y, si es posible, un puntero o control remoto para quien hable.
+\end{itemize}
+
+\vspace{6pt}
+\noindent\begin{minipage}{\linewidth}
+\textbf{Reparto del tiempo}\par
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+\textbf{Ponente} & \textbf{Palabras} & \textbf{Duración} & \textbf{Parte}\\
+\midrule
+\Reparto
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\newpage
+\textbf{Mapa de tiempos}\par
+{\small
+\begin{longtable}{@{}c p{6.9cm} l r r r@{}}
+\toprule
+\textbf{Diap.} & \textbf{Recuadro} & \textbf{Ponente} & \textbf{Palabras} & \textbf{Duración} & \textbf{Termina en}\\
+\midrule
+\endhead
+\MapaDeTiempos
+\bottomrule
+\end{longtable}}
+
+\newpage
+\noindent\begin{minipage}{\linewidth}
+\textbf{Cómo leer las cifras} (con punto decimal, como en las diapositivas)\par
+\small
+\begin{tabular}{@{}l p{11.6cm}@{}}
+\toprule
+\textbf{En pantalla} & \textbf{Se dice}\\
+\midrule
+D435i · H1-2 & «de cuatrocientos treinta y cinco i» · «hache uno dos»\\
+L2 + B · FSM 201 & «ele dos más be» · «modo doscientos uno»\\
+1.66 m · 54.1° & «uno punto sesenta y seis metros» · «cincuenta y cuatro punto uno grados»\\
+0.10–4.07 m & «de cero punto diez a cuatro punto cero siete metros»\\
+0.30–0.45 s & «de cero punto treinta a cero punto cuarenta y cinco segundos»\\
+×1.14 · 7.5° & «un catorce por ciento más» · «siete punto cinco grados»\\
+−0.026 rad/s & «menos cero punto cero veintiséis radianes por segundo»\\
+3.1–3.4 ms & «de tres punto uno a tres punto cuatro milisegundos»\\
+$\omega = 2v\sin\alpha/L$ & «omega igual a dos ve seno de alfa entre ele»\\
+14/14 · 7/16 & «catorce de catorce» · «siete de dieciséis»\\
+16.7 cm · ±4 cm & «dieciséis punto siete centímetros» · «más o menos cuatro centímetros»\\
+0.41 · 0.55 & «cero punto cuarenta y uno» · «cero punto cincuenta y cinco»\\
+0.25 rad/s · 89.8° & «cero punto veinticinco radianes por segundo» · «ochenta y nueve punto ocho grados»\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+% ════════════════════════════════════════════════════════════════════════════
+% Apertura
+% ════════════════════════════════════════════════════════════════════════════
+\begin{Bloque}{1}{Portada}{Miguel}
+\Texto
+Buenas tardes con todos. Somos el equipo del reto de seguimiento de línea con el humanoide Unitree H1-2: Sergio Morales, Axel Cespedes y yo, Miguel Olortegui. Les vamos a contar cómo interpretamos el reto, la arquitectura que propusimos, cómo la desarrollamos por hitos y los resultados en el robot, nivel por nivel.
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{2}{Equipo y responsabilidades}{Miguel}
+\Texto
+Empiezo por los roles. Yo fui el operador de seguridad: tuve el mando en la mano en todas las tiradas, con L2 más B listo, que es la parada de emergencia, y sin ninguna otra tarea. Antes de cada tirada comprobaba el modo de marcha, los motores, la batería y que el robot estuviera en el cuadro de salida, con una franja de 1.5 metros libre alrededor de la pista. \Recorte{También llevé el robot con el mando en el simulacro y al grabar los conjuntos de datos.}
+\Pasa{SERGIO}
+\end{Bloque}
+
+\begin{Bloque}{2}{Equipo y responsabilidades}{Sergio}
+\Texto
+Yo fui el responsable de desarrollo: la arquitectura de cinco bloques y su código, la calibración de la cámara, la caracterización de la marcha, el simulador y las pruebas automáticas. También desplegué el programa en el robot y analicé el registro de cada tirada antes de repetirla.
+\Pasa{AXEL}
+\end{Bloque}
+
+\begin{Bloque}{2}{Equipo y responsabilidades}{Axel}
+\Texto
+Y yo, el responsable de documentación: llevé el registro de cada tirada, medí con cinta en la pista dónde paraba el robot y dónde quedaban los pies, y ordené los vídeos, las fotos y los datos para las métricas y el informe. Abajo están las tres reglas que seguimos todos: ninguna orden autónoma antes del Hito 3, las primeras tiradas de cada nivel a media escala, y ninguna tirada fallida se repite sin analizar antes su registro.
+\Clic[Miguel]
+\end{Bloque}
+
+% ════════════════════════════════════════════════════════════════════════════
+% I · Interpretación del reto
+% ════════════════════════════════════════════════════════════════════════════
+\begin{Bloque}{3}{Qué pide el reto y por qué no es trivial}{Miguel}
+\Texto
+El reto pide que el H1-2 camine siguiendo una línea en el suelo, con la cámara RealSense D435i de la cabeza como única realimentación de posición, y que se detenga solo en la barra de fin. Conviene aclarar qué escribimos nosotros: no el control de las piernas, porque la marcha es la de Unitree, sino el lazo que decide qué velocidades pedirle a partir de la imagen y de la IMU.
+
+A la derecha están las cinco razones por las que esto no es un seguidor de ruedas, con lo que medimos. La cámara está a 1.66 metros y sin cuello: solo ve el suelo entre 0.10 y 4.07 metros por delante. \Recorte{La imagen se balancea con cada paso.} La marcha responde con 0.3 a 0.45 segundos de retardo y deriva hacia la izquierda. No hay odometría: el odómetro devuelve ceros. Y en un humanoide de 70 kilos, un error de control no es salirse de la pista: es una caída.
+
+Por eso, como dice el recuadro, nuestra lectura fue medir primero el robot real, desarrollar la percepción sobre datos grabados y no dejar que nada anduviera solo antes del simulacro.
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{4}{Cuatro niveles, cuatro pistas}{Miguel}
+\Texto
+El reto tiene cuatro niveles. El nivel 1 es una recta de 4 metros con la salida desalineada 10 grados: hay que corregir el error inicial y la deriva, y parar sin pasarse más de 30 centímetros. El nivel 2 añade una curva de 90 grados, que la cámara ve varios pasos antes de llegar a ella. El nivel 3 es una S, donde la curvatura cambia de signo, con 40 centímetros sin línea y un tramo en sombra. Y el nivel 4, de mérito, es una esquina en ángulo recto: detectarla y girar sobre el eje.
+
+Debajo de cada dibujo comparamos la pista del PDF con la que montamos. Por espacio, la curva del nivel 2 tiene un metro de radio en vez de dos, y la S del nivel 3 son dos semicírculos de un metro, más cerrados que los de 1.2 metros del PDF. \Recorte{La sombra la conseguimos apagando las luces.} El criterio de éxito, abajo, es el de la sección 9: llegar a la barra sin intervención y sin que el pie se aleje más de 30 centímetros de la línea.
+
+Sergio les presenta ahora la arquitectura que propusimos.
+\Clic[Sergio]
+\end{Bloque}
+
+% ════════════════════════════════════════════════════════════════════════════
+% II · Arquitectura
+% ════════════════════════════════════════════════════════════════════════════
+\begin{Bloque}{5}{Cinco bloques con interfaces declaradas}{Sergio}
+\Texto
+Gracias, Miguel. La sección 5 pide cinco bloques con interfaces declaradas, y así está organizado el código. Arriba se ve el flujo: el fotograma infrarrojo de la cámara entra a percepción, que entrega una medida de la línea; estimación la combina con la IMU y da el estado de la línea respecto del robot; control lo convierte en una orden de velocidad; y el supervisor, el único que habla con la marcha, envía Move a 20 hercios, o StopMove para parar. Todo queda en el registro.
+
+En la tabla está cada bloque con su entrada, su salida, el requisito del enunciado y cómo lo cumplimos. Por ejemplo, la percepción funciona igual sobre los datos grabados que en vivo, sin cambiar el código; \Recorte{las ganancias y los límites están en un archivo de configuración y no en el código;} y el registro basta para reconstruir cualquier tirada después.
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{6}{Despliegue: todo el lazo corre en el robot}{Sergio}
+\Texto
+Todo el lazo corre en el PC2 del robot, en dos procesos. La cámara necesita permisos de administrador, pero el DDS de Unitree falla bajo sudo; por eso la cámara va en un proceso aparte, que pasa cada fotograma al seguidor por ZMQ local en un milisegundo. El seguidor envía Move a 20 hercios al control de marcha de Unitree y lee de él la IMU y el modo de marcha.
+
+El portátil va por WiFi, con hasta 130 milisegundos de ping, así que no está en el lazo: solo despliega, lanza y analiza los registros. El mando del operador tiene siempre la última palabra con L2 más B. Y como cada Move dura un segundo, si el programa se calla, el robot se para solo.
+\Clic
+\end{Bloque}
+
+% ════════════════════════════════════════════════════════════════════════════
+% III · Plan de trabajo
+% ════════════════════════════════════════════════════════════════════════════
+\begin{Bloque}{7}{Plan por hitos: lo exigido y lo hecho}{Sergio}
+\Texto
+El trabajo siguió los hitos de la sección 8; en la tabla está, para cada uno, lo exigido, lo que hicimos y cuándo. En el Hito 1 dejamos las interfaces por escrito y medimos la cámara, y grabamos 12 recorridos del nivel 1 llevando el robot con el teclado, además de escalones de giro. En el Hito 2 desarrollamos la percepción sin mover el robot, y en el Hito 3 probamos el control y el supervisor en simulacro.
+
+Después vinieron las pruebas por niveles: 36 tiradas entre el 8 de octubre y el 10 de noviembre, la primera de cada nivel a media escala. Abajo, la línea de tiempo: el nivel 1 se superó el 10 de octubre, el 2 el 6 de noviembre, y el 3 y el 4 el 10 de noviembre. \Recorte{El informe con las respuestas de la sección 6 está en preparación.}
+\Clic
+\end{Bloque}
+
+% ════════════════════════════════════════════════════════════════════════════
+% IV · Desarrollo por hitos
+% ════════════════════════════════════════════════════════════════════════════
+\begin{Bloque}{8}{Hito 1: dónde mira la cámara}{Sergio}
+\Texto
+Hito 1: dónde mira la cámara. Calibramos con marcas en el suelo a 1 y 4 metros, como se ve en la imagen infrarroja de la derecha. La cámara está a 1.66 metros, inclinada 54.1 grados bajo la horizontal, y ve el suelo desde 0.10 hasta 4.07 metros por delante del robot. Usamos la imagen infrarroja porque ve más suelo que la de color: su campo vertical es de 64.7 grados, frente a 43.4. \Recorte{El emisor infrarrojo, que proyecta un patrón de puntos, solo se enciende para calibrar.}
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{9}{Cómo responde la marcha}{Sergio}
+\Texto
+También medimos cómo responde la marcha, con escalones de giro mientras el robot anda; la gráfica muestra la orden y el giro medido por la IMU. A la derecha, lo que encontramos. Primero, el giro responde con 0.30 a 0.45 segundos de retardo. Segundo, el robot avanza un 14 \% más rápido de lo mandado, y en diagonal, 7.5 grados a la izquierda del eje de la cámara. Tercero, el rumbo deriva a la izquierda entre 1.2 y 1.7 grados por segundo. Y cuarto, corregir el balanceo con el roll y el pitch de la IMU empeora la medida: la oscilación pasa de 1 a 3.2 centímetros; basta con el yaw.
+
+En el recuadro, lo que esto cambió en el control: el pure pursuit se calcula desde el centro de giro y sobre la dirección real de avance, la deriva se compensa con un término fijo y el punto adelantado se pone a 0.6 metros, \Recorte{porque 0.4 segundos de retardo son 8 centímetros a 0.2 metros por segundo.}
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{10}{Hito 2: la percepción, sin mover el robot}{Sergio}
+\Texto
+Hito 2: la percepción, desarrollada sobre los datos grabados, sin mover el robot. A la izquierda, un fotograma con la línea, el punto adelantado y la barra detectados, y la vista desde arriba.
+
+El método tiene cinco pasos. Pasamos la imagen a una vista desde arriba de 1 centímetro por píxel. Buscamos franjas de 5 centímetros con contraste a los dos lados, para que el canto de un mueble no cuente. El umbral se adapta al ruido de cada franja. La línea se sigue como una cadena desde los pies del robot y se ajusta con una recta o una parábola. Y donde acaba la línea se busca la cinta transversal: si sale a los dos lados, es la barra; si sale a uno, la esquina.
+
+A la derecha, los resultados: 99 \% de detección, de 3.1 a 3.4 milisegundos por fotograma en el PC2 y de 0.2 a 2 centímetros de diferencia con la referencia. \Recorte{Y con una sombra sintética, el umbral fijo pierde la línea a 1.21 metros, mientras que el adaptativo la sigue hasta 2.99.}
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{11}{Estimación y ley de control}{Sergio}
+\Texto
+Con cada medida, la estimación guarda la línea en un marco fijo al suelo, no en la imagen, girada con el yaw de la IMU. Así, cuando un fotograma no trae medida, la línea se desplaza con la estima de avance: tras 2 segundos a ciegas, el error es de 1.5 a 5.7 centímetros. \Recorte{La barra y la esquina solo valen tras 5 avistamientos, y una medida que se aleja más de 25 centímetros o 25 grados de la línea prevista se descarta.}
+
+El control es un pure pursuit. En el esquema, el punto adelantado está sobre la línea, a L igual a 0.6 metros del centro de giro, y alfa es el ángulo entre la dirección real de avance y ese punto. La velocidad de giro es dos v seno de alfa entre L, más la compensación de la deriva; la de avance baja con la curvatura, con la confianza y con el ángulo. En el simulador, con L de 0.6 metros, el error máximo de los pies en la S fue de 5.6 centímetros, frente a 15.7 con un metro.
+
+Miguel les cuenta ahora cómo cuidamos la seguridad.
+\Clic[Miguel]
+\end{Bloque}
+
+\begin{Bloque}{12}{Supervisor, vigilante y seguridad}{Miguel}
+\Texto
+Gracias, Sergio. La seguridad del programa está en el supervisor; a la izquierda, su máquina de estados. El robot espera hasta tener 5 medidas buenas de la línea y pasa a seguimiento. Si deja de verla 0.3 segundos, pasa a línea perdida: si la recupera, vuelve; si pasan 4.5 segundos, para. Al ver la barra termina en FIN, y en el nivel 4, al llegar a la esquina, pasa a giro de esquina y vuelve a seguimiento con la línea nueva.
+
+Además, desde cualquier estado, el vigilante manda parar. A la derecha están sus condiciones: por ejemplo, un roll o un pitch de más de 20 grados, un motor en fallo, un modo de marcha distinto del 201 o medio segundo sin fotogramas de la cámara. Lo que pide la sección 10 está en el código: topes de velocidad, primeras tiradas a media escala, hay que escribir SEGUIR para que el robot ande, y solo usamos el alto nivel de Unitree. \Recorte{Y en la pista, el operador con L2 más B listo y la franja de 1.5 metros libre.}
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{13}{Hito 3: simulacro, simulador y pruebas}{Miguel}
+\Texto
+Antes de que el robot anduviera solo, hicimos el simulacro del Hito 3: el programa completo en el robot, pero sin enviar ningún Move. La tabla de la izquierda resume las pruebas. Las órdenes de giro salieron con el signo correcto en todas las posiciones de salida. Al tapar la cámara pasó a línea perdida a los 0.3 segundos y paró a los 3. Al detener el servidor de la cámara paró en medio segundo. Y llevando el robot con el mando hasta la barra, la vio desde 2.88 metros y terminó en FIN.
+
+Esa primera ronda destapó tres fallos, en el recuadro: reflejos del techo que borraban parte de la cinta, falsos en el borde de la imagen que retrasaban la parada, y la velocidad estimada, que caía en el tramo final a ciegas. A la derecha, el simulador en lazo cerrado, con el modelo de la marcha medido: 14 de 14 tiradas con todo lo peor de la marcha a la vez, y 107 pruebas automáticas. \Recorte{Además, la percepción real se probó sobre imágenes sintéticas de cada pista antes de montarla.}
+\Clic
+\end{Bloque}
+
+% ════════════════════════════════════════════════════════════════════════════
+% V · Resultados
+% ════════════════════════════════════════════════════════════════════════════
+\begin{Bloque}{14}{36 tiradas en el robot, por fecha}{Miguel}
+\Texto
+Con el simulacro superado, pasamos al robot. Hicimos 36 tiradas en seis jornadas, entre el 8 de octubre y el 10 de noviembre; la tabla resume qué se probó en cada una. 27 terminaron en FIN, y las nueve que no son todas del nivel 3, donde más cambios hubo que probar. Además hubo 47 simulacros, 21 recorridos grabados, 7 calibraciones y 5 escalones. Cada tirada deja su carpeta con los fotogramas, las medidas, las órdenes, el estado del robot, las imágenes infrarrojas y un resumen, \Recorte{y de ahí salen todas las cifras que vamos a ver.} En todas tuve el mando en la mano, y en las que llegaron a la barra no hizo falta usarlo.
+
+Axel les presenta ahora los resultados, nivel por nivel.
+\Clic[Axel]
+\end{Bloque}
+
+\begin{Bloque}{15}{Nivel 1: recta de 4 m}{Axel}
+\Texto
+Gracias, Miguel. Nivel 1: la recta de 4 metros con la salida desalineada. El problema apareció al salir girado a la izquierda: por el avance en diagonal y el retardo, los pies llegaron a alejarse 16.7 centímetros de la línea a los 3 segundos. El cambio fue girar primero en el sitio si al salir el ángulo pasa de 12 grados; con salidas parecidas, los pies se alejaron 0.6 centímetros en vez de 7.
+
+El resultado: 9 de 9 tiradas en la barra sin intervención, a media escala y a escala 1, y la parada prevista, 10 centímetros pasada la barra, acierta en más o menos 4 centímetros. La tabla muestra cuatro de ellas; la última, a escala 1, recorrió la recta en 11.9 segundos. Veamos el vídeo.
+\end{Bloque}
+
+\begin{Bloque}{15}{Vídeo del nivel 1}{Axel}
+\Video{1}{11}
+\Texto
+El robot sigue la recta hacia la cámara y, al llegar, se detiene con los pies sobre la barra.
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{16}{Nivel 2: curva de 90°}{Axel}
+\Texto
+Nivel 2: la curva de 90 grados. Hubo dos problemas. El primero, del entorno: una cinta rayada de peligro junto a la curva tenía más contraste que la línea, y la tapamos; el PDF pide 1.5 metros libres. El segundo: las dos primeras tiradas pararon de 17 a 25 centímetros antes de la barra, porque el tramo final a ciegas se contaba con la velocidad de mientras frenaba.
+
+El cambio fue medir la velocidad 1.5 segundos después de frenar y ajustar la línea solo hasta 0.8 metros: en la gráfica se ve que ajustar una parábola a toda la vista sesgaba el ángulo al acercarse a la curva. Resultado: 7 de 7 tiradas en FIN sin intervención, las cinco posteriores al arreglo sobre la barra, y a escala 1 en 18.5 a 20.3 segundos.
+\end{Bloque}
+
+\begin{Bloque}{16}{Vídeo del nivel 2}{Axel}
+\Video{2}{33}
+\Texto
+Al principio se ve la terminal donde se escribe SEGUIR. El robot entra en la curva hacia el segundo 12, la recorre y sigue la recta hacia la cámara hasta parar sobre la barra. Al final, la terminal muestra el FIN.
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{17}{Nivel 3: la S con dos semicírculos de 1 m}{Axel}
+\Texto
+El nivel 3 fue el más difícil. La gráfica muestra cuánto del segundo semicírculo recorrió cada tirada, en orden; el primero lo completaban todas. La imagen de la derecha explica por qué: en una curva de un metro de radio la cinta cruza de lado en la imagen, y el detector, que busca un punto por fila, no la sigue más allá de unos 65 grados.
+
+Los cambios, numerados abajo, fueron cinco: una pausa para girar en el sitio cuando el giro no cabe; pasar a escala 1, que dobla el tope de giro; una pausa cuando se pierde la línea, girando hacia ella; corregir el muestreo y salir de la pausa despacio; y una búsqueda en arco: si tras la pausa sigue sin verla, avanza girando hacia el mismo lado. Con eso pasamos de 1 de 10 tiradas a 6 de 6 en la barra, en 38 a 41 segundos.
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{18}{Nivel 3: hueco de 40 cm y sombra}{Axel}
+\Texto
+Con la S resuelta, añadimos lo que pide el PDF: 40 centímetros sin línea en la unión de los semicírculos, y la sombra. La tabla muestra las seis tiradas, todas a escala 1 y sin intervención: dos sin hueco, dos con hueco, una con sombra en el tramo final y una con toda la zona a oscuras. Al mandar FIN, la puntera estaba a 3 centímetros o menos de la barra en todas.
+
+Lo importante es que no hubo que cambiar el código: el hueco y la sombra se pasaron con lo que ya se había hecho para la S. Las dos imágenes son la cámara infrarroja en el mismo punto, con luz y a oscuras: ajusta sola la exposición. \Recorte{A oscuras la confianza baja, de 0.55 a 0.41 de mediana en el segundo semicírculo, pero el robot llega igual a la barra.} El vídeo es la tirada con el hueco y la sombra en el tramo final.
+\end{Bloque}
+
+\begin{Bloque}{18}{Vídeo del nivel 3}{Axel}
+\Video{3}{44}
+\Texto
+Tras la terminal, el robot sale desde el fondo y recorre el primer semicírculo. El hueco de 40 centímetros está en la unión con el segundo, que recorre con las pausas para girar. Al final se acerca a la cámara y para sobre la barra, en primer plano.
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{19}{Nivel 4: esquina de 90° y giro sobre el eje}{Axel}
+\Texto
+Nivel 4: la esquina. Arriba, la secuencia: el robot ve la esquina desde la salida y la confirma, para antes de llegar, gira 90 grados en el sitio con la IMU y sigue la línea nueva hasta la barra.
+
+El problema: al girar 90 grados en el sitio, el robot se desplaza de 30 a 41 centímetros hacia donde andaba; en la primera tirada, la línea nueva quedó a 39 centímetros de los pies. El cambio fue parar con el centro de giro 30 centímetros antes de la esquina y girar siempre a 0.25 radianes por segundo. En la tabla y en la gráfica se ve el efecto: tras el giro, los pies quedan a 4 centímetros o menos de la línea nueva. Resultado: 4 de 4 en la barra; a escala 1, en 23.4 segundos y con un giro de 89.8 grados.
+\end{Bloque}
+
+\begin{Bloque}{19}{Vídeo del nivel 4}{Axel}
+\Video{4}{29}
+\Texto
+El robot llega a la esquina hacia el segundo 8, se detiene, gira en el sitio y sigue la línea nueva hacia la cámara, hasta la barra.
+\Clic
+\end{Bloque}
+
+% ════════════════════════════════════════════════════════════════════════════
+% VI · Síntesis
+% ════════════════════════════════════════════════════════════════════════════
+\begin{Bloque}{20}{Resumen: métricas de la sección 9}{Axel}
+\Texto
+En resumen, con las métricas de la sección 9: los cuatro niveles se superaron a escala 1 y sin intervenciones. Terminaron en FIN 9 de 9 tiradas en el nivel 1, 7 de 7 en el 2, 7 de 16 en el 3, contando todas las de desarrollo, y 4 de 4 en el 4.
+
+En las tiradas de referencia, la línea se vio entre el 84 y el 92 \% del tiempo, el error lateral medio quedó entre 2.6 y 7.2 centímetros, lejos de los 30 permitidos, y el roll y el pitch no pasaron de 3 grados; el vigilante para en 20. \Recorte{En las curvas cerradas el error lateral está sobrestimado, porque la línea cruza de lado bajo la cámara.} La percepción tardó de 5 a 6 milisegundos por fotograma en el robot.
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{21}{Parámetros finales}{Axel}
+\Texto
+Estos son los parámetros finales, todos en el archivo de configuración, como pide el enunciado. No los voy a leer todos; varios salieron directamente de las pruebas: el reajuste local de 0.8 metros, del nivel 2; la pausa y la búsqueda en arco, del nivel 3; y la parada 0.3 metros antes de la esquina, con el giro a 0.25 radianes por segundo, del nivel 4. \Recorte{Los topes de velocidad son los de la sección 10: 0.4 metros por segundo de avance y 0.5 radianes por segundo de giro.}
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{22}{Conclusiones y mejoras}{Axel}
+\Texto
+Para cerrar, cuatro conclusiones. Primero, superamos los cuatro niveles sin intervención y a escala 1, con velocidades de hasta 0.4 metros por segundo. Segundo, medir el robot decidió el diseño: el avance en diagonal y más rápido, el retardo, no corregir el balanceo paso a paso y el desplazamiento al girar en el sitio. Tercero, tener cinco bloques probados por separado hizo que la primera tirada llegara con el simulacro ya validado. Y cuarto, cada fallo se analizó con su registro antes de repetir.
+
+Quedan mejoras, a la derecha: un detector que siga la cinta a cualquier ángulo, para no tener que pausar en la curva de un metro; entender y modelar el desplazamiento al girar en el sitio; probar la velocidad lateral para corregir el avance en diagonal; ensayar la pista del nivel 3 del PDF y la sesión seguida de los cuatro niveles, como pide la evaluación; y cerrar el informe.
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{23}{Gracias}{Axel}
+\Texto
+Muchas gracias por su atención. El código, los registros y los resultados están en el repositorio, en la carpeta del seguidor de línea. Quedamos atentos a sus preguntas.
+\end{Bloque}
+
+% ════════════════════════════════════════════════════════════════════════════
+% Preguntas probables
+% ════════════════════════════════════════════════════════════════════════════
+\newpage
+{\Large\bfseries Preguntas probables\par}
+\vspace{4pt}
+{\color{GrisUTEC}Respuestas cortas, con las cifras de la presentación. Entre corchetes, quién responde y la diapositiva a la que volver si hace falta.\par}
+\begin{enumerate}[leftmargin=18pt,itemsep=6pt,topsep=6pt]
+\item \textbf{¿Por qué la imagen infrarroja y no la de color?} [Sergio · 8] Ve más suelo: 64.7 grados de campo vertical frente a 43.4, es decir, de 0.10 a 4.07 metros por delante. Con el emisor apagado, la imagen es limpia, y la cámara ajusta sola la exposición, como se vio a oscuras en el nivel 3.
+\item \textbf{¿Por qué pure pursuit y no un PID sobre el error lateral?} [Sergio · 11] Con 0.30 a 0.45 segundos de retardo, mirar 0.6 metros por delante anticipa la curva, y la ley tiene un solo parámetro geométrico, L. En el simulador, con L de 0.6 metros, el error máximo en la S fue de 5.6 centímetros, frente a 15.7 con un metro.
+\item \textbf{¿Cómo saben dónde están los pies si el robot no tiene odometría?} [Sergio · 8 y 11] Por la cámara: la puntera está a 2 centímetros de la vertical de la cámara, y la línea se guarda en un marco fijo al suelo con el yaw de la IMU. Las paradas y los pies tras la esquina se comprobaron además con cinta en la pista.
+\item \textbf{¿Qué pasa si el robot pierde la línea o el programa se cuelga?} [Miguel · 12] Con la línea perdida, pausa y gira hacia ella, y si no la ve, la busca avanzando en arco; a los 4.5 segundos para. Si el programa se cuelga, cada Move dura un segundo y el robot se para solo. Y el operador tiene siempre L2 más B.
+\item \textbf{¿Por qué el nivel 3 tiene solo 7 de 16 tiradas en FIN?} [Axel · 17] Las 16 incluyen todas las de desarrollo: el 7 de noviembre, mientras se probaban los cambios, llegó 1 de 10. Con el último cambio, la búsqueda en arco, llegaron 6 de 6, también con el hueco y a oscuras.
+\item \textbf{¿Por qué la pista del nivel 3 no es la del PDF?} [Miguel · 4] Por espacio: montamos semicírculos de un metro de radio, más cerrados que los de 1.2 metros del PDF, así que es una pista más exigente en curvatura. Aun así, ensayar la del PDF está entre las mejoras.
+\item \textbf{¿Por qué el robot se desplaza al girar en el sitio?} [Sergio · 19] No lo sabemos todavía: es la marcha de Unitree. Lo medimos, de 30 a 41 centímetros en 90 grados, y lo compensamos parando 30 centímetros antes de la esquina. Modelarlo es una de las mejoras.
+\item \textbf{¿Por qué no corrigen el balanceo con el roll y el pitch de la IMU?} [Sergio · 9] Porque empeora: la oscilación de la línea pasa de 1 a 3.2 centímetros. Basta con el yaw de la IMU, que deja el ángulo en 0.04 a 0.13 grados.
+\item \textbf{¿Se podría ir más rápido?} [Sergio · 12 y 22] Los topes de la sección 10 son 0.4 metros por segundo y 0.5 radianes por segundo, y a escala 1 ya se usan. Para curvas de un metro sin pausas haría falta primero un detector que siga la cinta a cualquier ángulo.
+\end{enumerate}
+
+\end{document}

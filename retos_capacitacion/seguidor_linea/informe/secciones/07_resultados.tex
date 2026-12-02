@@ -1,0 +1,146 @@
+\section{Resultados en el robot}
+\label{sec:resultados}
+
+Entre el 8 de octubre y el 10 de noviembre se hicieron \textbf{36 tiradas} en seis jornadas (Tabla~\ref{tab:registro}). 27 terminaron en FIN; las nueve restantes, todas del nivel~3, pararon por línea perdida mientras se probaban los cambios para la S. Ninguna se interrumpió con el mando. Además se hicieron 47 simulacros, 21 recorridos grabados, 7 calibraciones y 5 pruebas de escalones. En cada nivel, la primera tirada fue a media escala; los cambios se probaron antes en el simulador y después en el robot. Los vídeos están en \texttt{presentacion/videos/}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Tiradas en el robot por fecha.}
+\label{tab:registro}
+\renewcommand{\arraystretch}{1.15}
+{\footnotesize
+\begin{tabular}{|c|c|c|c|c|>{\raggedright\arraybackslash}p{6.1cm}|}
+\hline
+\textbf{Fecha} & \textbf{Nivel} & \textbf{Escala} & \textbf{Tiradas} & \textbf{FIN} & \textbf{Qué se probó} \\ \hline
+8 oct & 1 & 0.5 & 2 & 2 & Primeras tiradas autónomas, salida casi alineada \\ \hline
+10 oct & 1 & 0.5 y 1 & 3 & 3 & Salidas giradas $\pm$10° y escala~1 \\ \hline
+5 nov & 1 & 0.5 y 1 & 4 & 4 & Girar primero en el sitio (umbrales de 12° y 8°) \\ \hline
+6 nov & 2 & 0.5 y 1 & 7 & 7 & Curva de 1~m; velocidad tras frenar; reajuste local hasta 0.8~m \\ \hline
+7 nov & 3 & 0.5 & 3 & 0 & La S del equipo; pausa para girar \\ \hline
+7 nov & 3 & 1 & 7 & 1 & Escala~1; pausa con la línea perdida; muestreo y salida de la pausa \\ \hline
+10 nov & 3 & 1 & 6 & 6 & Búsqueda en arco; hueco de 40~cm; sombra en el tramo final y en toda la zona \\ \hline
+10 nov & 4 & 0.5 y 1 & 4 & 4 & Esquina; parada 0.3~m antes y giro a 0.25~rad/s \\ \hline
+\multicolumn{3}{|l|}{\textbf{Total}} & \textbf{36} & \textbf{27} & Además: 47 simulacros, 21 recorridos grabados, 7 calibraciones y 5 escalones \\ \hline
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[b]{0.24\textwidth}\centering\includegraphics[width=\textwidth]{g1.jpg}\caption{Nivel 1.}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.24\textwidth}\centering\includegraphics[width=\textwidth]{g2.jpg}\caption{Nivel 2.}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.24\textwidth}\centering\includegraphics[width=\textwidth]{g3.jpg}\caption{Nivel 3.}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.24\textwidth}\centering\includegraphics[width=\textwidth]{g4.jpg}\caption{Nivel 4.}\end{subfigure}
+    \caption{El H1-2 en las cuatro pistas, a escala~1.}
+    \label{fig:niveles}
+\end{figure}
+
+\subsection{Nivel 1: recta de 4 m con salida desalineada}
+
+\textbf{Problema.} Saliendo girado a la izquierda, el avance en diagonal (7.5°) y el retardo del giro se suman, y los pies llegaron a alejarse \textbf{16.7~cm} de la línea a los $\sim$3~s. \textbf{Cambio.} \textbf{Girar primero en el sitio} si al salir $|\alpha|>12$°: con salidas parecidas, los pies se alejan 0.6--2.0~cm en vez de 7.0--9.7~cm (Tabla~\ref{tab:nivel1}). \textbf{Resultado.} \textbf{9 de 9 tiradas en la barra} sin intervención, a media escala y a escala~1. En la tirada a escala~1, tras el arranque, el error de los pies queda por debajo de 2.3~cm.
+
+\begin{table}[!htbp]
+\centering
+\caption{Tiradas representativas del nivel~1. Salida: la línea respecto del robot. Pies: error lateral en el centro de giro.}
+\label{tab:nivel1}
+\renewcommand{\arraystretch}{1.15}
+{\footnotesize
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Salida} & \textbf{Giro previo} & \textbf{Escala} & \textbf{Recorrido} & \textbf{Pies: máx.} & \textbf{Se alejan} \\ \hline
+Casi alineada ($-4.6$~cm, $-1.0$°) & no & 0.5 & 17.2~s & 11.2~cm & 7.0~cm \\ \hline
+Girada a la izquierda ($-10.1$~cm, $-11.2$°) & no & 0.5 & 19.1~s & 16.7~cm & 9.7~cm \\ \hline
+Girada a la izquierda ($-6.0$~cm, $-10.9$°) & sí & 0.5 & 19.2~s & 5.5~cm & 2.0~cm \\ \hline
+Casi alineada ($-4.9$~cm, $-2.7$°) & sí & 0.5 & 19.2~s & 5.1~cm & 0.6~cm \\ \hline
+\textbf{Casi alineada ($-7.0$~cm, $-2.7$°)} & no & \textbf{1} & \textbf{11.9~s} & 11.1~cm & -- \\ \hline
+\end{tabular}}
+\end{table}
+
+\subsection{Nivel 2: curva de 90° de radio 1 m}
+
+\textbf{Problemas.} Una cinta rayada de peligro junto a la curva tenía más contraste que la línea, y se tapó. Las dos primeras tiradas pararon 17--25~cm antes de la barra porque la velocidad del tramo final a ciegas se medía mientras el robot frenaba. Al salir con la curva a la vista, una parábola de toda la vista sesgaba el ángulo y el robot hacía una S antes de la curva. \textbf{Cambios.} La velocidad se mide desde 1.5~s después de frenar, y la línea para el control se reajusta con lo que hay hasta 0.8~m (Figura~\ref{fig:nivel2_ajuste}). \textbf{Resultado.} \textbf{7 de 7 tiradas en FIN sin intervención; las 5 posteriores al arreglo, sobre la barra}, a escala~1 en 18.5--20.3~s (Tabla~\ref{tab:nivel2}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Tiradas del nivel~2 (6 de noviembre), por versión del código.}
+\label{tab:nivel2}
+\renewcommand{\arraystretch}{1.15}
+{\footnotesize
+\begin{tabular}{|l|c|c|c|l|}
+\hline
+\textbf{Versión} & \textbf{Tiradas} & \textbf{Recorrido (0.5 / 1)} & \textbf{Línea vista} & \textbf{Parada} \\ \hline
+Inicial & 2 & 27.3 / 18.0~s & 91--97~\% & 17--25~cm antes de la barra \\ \hline
+Velocidad tras frenar & 3 & 29.4 / 18.5--20.3~s & 88--91~\% & En la barra \\ \hline
+Reajuste local hasta 0.8~m & 2 & 28.3 / 19.8~s & 94--96~\% & En la barra \\ \hline
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.55\textwidth]{fig_nivel2_ajuste.pdf}
+    \caption{Error del ángulo de la línea al acercarse a la curva, frente al de la IMU (tres recorridos): parábola de toda la vista y reajuste hasta 1.2, 1.0 y 0.8~m.}
+    \label{fig:nivel2_ajuste}
+\end{figure}
+
+\subsection{Nivel 3: la S, el hueco de 40 cm y la sombra}
+
+\textbf{Problema.} Todas las tiradas completaban el primer semicírculo, pero se perdían en el segundo (Figura~\ref{fig:nivel3_progreso}). En una curva de 1~m, al cambiar de curvatura la cinta cruza de lado en la imagen, y el detector, que busca un punto por fila, no la sigue más allá de $\sim$65°. La línea cercana sale recta, el control gira poco y la pierde. \textbf{Cambios}, en el orden en que se probaron:
+\begin{enumerate}
+    \item \textbf{Pausa para girar} en el sitio cuando el giro no cabe a la velocidad mínima de la marcha.
+    \item \textbf{Escala~1}, con el doble de tope de giro (0.5~rad/s).
+    \item \textbf{Pausa con la línea perdida}: para y gira hacia la línea estimada.
+    \item \textbf{Muestreo y salida de la pausa}: se corrigió un fallo que prolongaba la línea hacia atrás, y tras la pausa $v_x\le0.16$~m/s durante 2~s.
+    \item \textbf{Búsqueda en arco}: si tras la pausa sigue sin verla, avanza girando 0.25~rad/s hacia el mismo lado.
+\end{enumerate}
+
+\textbf{Resultado.} De 1 de 10 tiradas en la barra a \textbf{6 de 6} con la búsqueda en arco, también con el hueco y la sombra, en 38--41~s (Tabla~\ref{tab:nivel3}). No hubo que cambiar el código para el hueco ni para la sombra: la línea ya se perdía en la unión por la curvatura, y la cámara IR ajusta sola la exposición (pregunta 6.2.2).
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.82\textwidth]{fig_nivel3_progreso.pdf}
+    \caption{Cuánto del segundo semicírculo (de 180°, medido con la IMU) recorre cada tirada del nivel~3, en orden y con el cambio que se probaba.}
+    \label{fig:nivel3_progreso}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Tiradas del nivel~3 que completaron la S (escala~1, sin intervención). Puntera: respecto de la barra al mandar FIN.}
+\label{tab:nivel3}
+\renewcommand{\arraystretch}{1.15}
+{\footnotesize
+\begin{tabular}{|c|l|c|c|c|c|}
+\hline
+\textbf{Fecha} & \textbf{Condición} & \textbf{Puntera} & \textbf{Recorrido} & \textbf{Sin línea} & \textbf{Pausas} \\ \hline
+7 nov & S sin hueco (cambios 1--4) & 0.00~m & 41.7~s & 5.5~s & 6 \\ \hline
+10 nov & S sin hueco & $+0.01$ / $+0.02$~m & 38.0 / 37.9~s & 2.6 / 3.5~s & 3 / 4 \\ \hline
+10 nov & Hueco de 40~cm centrado & $-0.01$ / $+0.03$~m & 39.6 / 40.4~s & 2.0 / 2.5~s & 3 / 3 \\ \hline
+10 nov & Hueco + sombra en el tramo final & 0.00~m & 40.9~s & 3.3~s & 4 \\ \hline
+10 nov & \textbf{Hueco + toda la zona a oscuras} & \textbf{0.00~m} & \textbf{41.4~s} & \textbf{2.3~s} & \textbf{4} \\ \hline
+\end{tabular}}
+\end{table}
+
+\subsection{Nivel 4: esquina de 90° y giro sobre el eje}
+
+\textbf{Problema.} Girando 90° en el sitio, el robot se desplaza \textbf{0.30--0.41~m hacia donde andaba}. En la primera tirada la línea nueva quedó a 0.39~m del centro de los pies; el robot la alcanzó y terminó en FIN, pero lejos de ella durante varios segundos. \textbf{Cambio.} Parar con el centro de giro \textbf{0.3~m antes de la esquina} y girar siempre a 0.25~rad/s. \textbf{Resultado.} \textbf{4 de 4 en la barra} sin intervención; en las tres tiradas con el cambio, los pies quedan a 0--4~cm de la línea nueva tras el giro (Tabla~\ref{tab:nivel4} y Figura~\ref{fig:nivel4_giro}). A escala~1, 23.4~s y un giro de 89.8°.
+
+\begin{table}[!htbp]
+\centering
+\caption{Tiradas del nivel~4 (10 de noviembre).}
+\label{tab:nivel4}
+\renewcommand{\arraystretch}{1.15}
+{\footnotesize
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+\textbf{Escala} & \textbf{Adelanto} & \textbf{Pies tras el giro} & \textbf{Desplazamiento al girar} & \textbf{Giro} & \textbf{Recorrido} \\ \hline
+0.5 & 0 & 0.39~m pasada la línea & 0.41~m & 88° & 32.0~s \\ \hline
+0.5 & 0.3~m & 0.03~m & 0.34~m & 88.7° & 28.4~s \\ \hline
+0.5 & 0.3~m & 0.00--0.02~m & 0.30--0.33~m & 89.9° & 27.4~s \\ \hline
+\textbf{1} & \textbf{0.3~m} & \textbf{0.00--0.04~m} & \textbf{$\sim$0.31~m} & \textbf{89.8°} & \textbf{23.4~s} \\ \hline
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.64\textwidth]{fig_nivel4_giro.pdf}
+    \caption{Distancia de los pies a la línea nueva, medida con la cámara, desde que empieza el giro de la esquina: sin adelanto y con la parada 0.3~m antes.}
+    \label{fig:nivel4_giro}
+\end{figure}

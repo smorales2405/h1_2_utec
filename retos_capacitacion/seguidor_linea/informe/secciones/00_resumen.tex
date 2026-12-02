@@ -1,0 +1,7 @@
+\section*{Resumen}
+
+Este informe documenta el reto técnico R40-RT-H1\_2-0001: hacer que el humanoide Unitree H1-2 camine siguiendo una línea en el suelo, con la cámara RealSense D435i de la cabeza como única realimentación de posición, y que se detenga solo en la barra de fin. El robot se mueve con la marcha de alto nivel de Unitree (\texttt{LocoClient.Move}); el equipo escribió el lazo que decide qué velocidades pedir a partir de la imagen y de la IMU.
+
+El sistema se construyó en los cinco bloques exigidos (percepción, estimación, control, supervisor y registro) y corre entero en el PC2 del robot. Se siguió el plan por hitos del enunciado: geometría de la cámara medida, conjunto de datos propio, percepción desarrollada sin mover el robot, y control y supervisor validados en simulacro antes de la primera orden autónoma.
+
+En 36 tiradas (27 en FIN) se superaron los cuatro niveles sin intervención con el mando y a escala~1 (hasta 0.4~m/s): la recta de 4~m en 11.9~s, la curva de 90° en 20.3~s, la S con la interrupción de 40~cm y toda la zona a oscuras en 41.4~s, y la esquina de 90° en 23.4~s. En las últimas tiradas de cada nivel, el robot se detuvo con el centro de los pies sobre el centro de la barra. Las pistas de los niveles 2 y 3 se montaron con radios de 1~m, más cerrados que los del enunciado. El informe responde con datos las preguntas 6.1--6.4 y presenta los resultados por nivel y las métricas de la sección~9.

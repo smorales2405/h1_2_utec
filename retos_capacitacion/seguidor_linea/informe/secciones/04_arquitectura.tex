@@ -1,0 +1,74 @@
+\section{Arquitectura}
+\label{sec:arquitectura}
+
+El sistema está separado en los cinco bloques que exige la sección~5 del enunciado (Figura~\ref{fig:arquitectura}), con las interfaces declaradas por escrito antes de programar (\texttt{docs/PLAN.md}, \texttt{seguidor/mensajes.py}). La percepción entrega la línea en coordenadas del suelo; la estimación la combina con la IMU; el control la convierte en una orden saturada, y el supervisor, el único bloque que habla con la marcha, envía \texttt{Move} a 20~Hz o \texttt{StopMove}. Ningún bloque importa el SDK de Unitree salvo \texttt{seguidor/robot.py}: así la percepción corre igual sobre los datos grabados que en vivo, y el control se prueba sin cámara.
+
+\begin{figure}[!htbp]
+    \centering
+    \input{figuras/arquitectura}
+    \caption{Bloques del seguidor y flujo de datos: fotograma $\rightarrow$ medida $\rightarrow$ estado $\rightarrow$ orden $\rightarrow$ \texttt{Move}.}
+    \label{fig:arquitectura}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Bloques del enunciado: requisito y cómo se cumple.}
+\label{tab:bloques}
+\renewcommand{\arraystretch}{1.2}
+{\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.1cm}|>{\raggedright\arraybackslash}p{5.0cm}|>{\raggedright\arraybackslash}p{6.8cm}|}
+\hline
+\textbf{Bloque} & \textbf{Requisito (sección 5)} & \textbf{Cómo se cumple} \\ \hline
+Percepción & Igual sobre el conjunto de datos que en vivo, sin cambiar el código & La fuente (ZMQ o conjunto de datos) se elige fuera del bloque; 13 pruebas sintéticas y una de regresión \\ \hline
+Estimación & Declarar cómo trata el balanceo y qué hace cuando cae la confianza & No corrige el roll ni el pitch del paso; línea en un marco fijo con el yaw de la IMU; sin medida, estima de avance (6.4.1 y 6.4.2) \\ \hline
+Control & Ganancias y límites en un fichero de configuración & \texttt{config/seguidor.yaml}; topes de 0.4~m/s, 0.2~m/s y 0.5~rad/s, que \texttt{robot.py} vuelve a aplicar \\ \hline
+Supervisor & Máquina de estados explícita; único que llama a \texttt{Move} y \texttt{StopMove} & Seis estados (Figura~\ref{fig:supervisor}) y un vigilante que mira cámara, IMU, FSM, motores e inclinación \\ \hline
+Registro & Suficiente para reconstruir cada tirada & Fotogramas IR, medidas, órdenes, \texttt{lowstate} a 100~Hz y \texttt{resumen.json} por tirada \\ \hline
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \input{figuras/supervisor}
+    \caption{Máquina de estados del supervisor. Desde cualquier estado, el vigilante manda a PARADA (\texttt{StopMove}) ante las condiciones de la sección~10 (Tabla~\ref{tab:seguridad}).}
+    \label{fig:supervisor}
+\end{figure}
+
+\textbf{Despliegue.} Todo el lazo corre en el PC2 del robot, en dos procesos: la cámara solo se abre con \texttt{sudo}, pero el DDS de Unitree no arranca bajo \texttt{sudo}, así que \texttt{camara\_servidor.py} corre como root y pasa cada fotograma IR por ZMQ local ($\sim$1~ms) a \texttt{seguidor\_linea.py}, que corre como \texttt{unitree} y contiene los cinco bloques. El portátil va por WiFi (10--130~ms de ping) y solo despliega, lanza y analiza; no está en el lazo. Cada \texttt{Move} dura 1~s: si el programa calla, el robot se para solo.
+
+\textbf{Archivos del código.} La Tabla~\ref{tab:archivos} resume los archivos del seguidor. Todo está en \texttt{retos\_capacitacion/seguidor\_linea/} y se copia con \texttt{rsync} a \texttt{\textasciitilde/utec/seguidor\_linea/} del PC2; de \texttt{\textasciitilde/robotics40} solo se leen o ejecutan programas, sin modificarlos.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{5.2cm}|>{\raggedright\arraybackslash}p{8.8cm}|}
+\caption{Archivos del seguidor de línea.}\label{tab:archivos}\\
+\hline
+\textbf{Archivo} & \textbf{Descripción} \\ \hline
+\endfirsthead
+\multicolumn{2}{l}{\small\itshape Tabla~\thetable: continuación} \\[2pt]
+\hline
+\textbf{Archivo} & \textbf{Descripción} \\ \hline
+\endhead
+\multicolumn{2}{|l|}{\textbf{Programas principales y lanzadores}} \\ \hline
+\texttt{camara\_servidor.py} y \texttt{.sh} & Como root: abre la D435i, publica los fotogramas por ZMQ en \texttt{127.0.0.1}, vídeo de depuración en el puerto 5000 y reinicio de la cámara si deja de dar imágenes. \\ \hline
+\texttt{seguidor\_linea.py} y \texttt{.sh} & Programa principal: \texttt{-{}-nivel}, \texttt{-{}-escala}, \texttt{-{}-simulacro}; pide escribir SEGUIR antes de andar y registra la tirada. \\ \hline
+\texttt{comun.sh}, \texttt{ejecutar.sh}, \texttt{wasd.sh} & Entorno común de los lanzadores (desde el portátil se reenvían por SSH al robot); ejecuta un programa como \texttt{unitree}, nunca con \texttt{sudo}; teleoperación con el teclado (\texttt{herramientas/wasd.py}) para grabar conjuntos de datos. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Carpeta} \texttt{seguidor/}} \\ \hline
+\texttt{mensajes.py}, \texttt{config.py} & Mensajes entre bloques (\texttt{MedidaLinea}, \texttt{EstadoLinea}, \texttt{Orden}, \texttt{Salud}, \texttt{Decision}\ldots); carga de \texttt{config/seguidor.yaml} con la calibración por encima. \\ \hline
+\texttt{fuentes.py}, \texttt{fotograma\_zmq.py} & \texttt{FuenteZmq} y \texttt{FuenteDataset}, con la misma interfaz; formato del fotograma por ZMQ. \\ \hline
+\texttt{geometria.py}, \texttt{calibracion.py} & Proyección píxel $\leftrightarrow$ suelo, plano del suelo, vista desde arriba; detectores mínimos de la cinta para calibrar. \\ \hline
+\texttt{percepcion.py}, \texttt{estimacion.py}, \texttt{control.py} & Fotograma $\rightarrow$ \texttt{MedidaLinea}; con la IMU $\rightarrow$ \texttt{EstadoLinea}; $\rightarrow$ \texttt{Orden} saturada (pure pursuit). \\ \hline
+\texttt{supervisor.py}, \texttt{vigilante.py} & Máquina de estados; paradas de la sección~10. Único módulo que llama a \texttt{Move} y \texttt{StopMove}. \\ \hline
+\texttt{robot.py}, \texttt{mando.py}, \texttt{teclado.py} & \texttt{LocoClient}, \texttt{rt/lowstate} y FSM; recorta siempre a 0.4/0.2/0.5. Lectura del mando y tecla ESPACIO de parada en el terminal. \\ \hline
+\texttt{registro.py}, \texttt{analisis.py} & CSV a 100~Hz y resumen JSON; respuesta a escalones, cadencia y dirección de avance. \\ \hline
+\texttt{simulador.py} & Marcha medida y cámara simulada para el lazo cerrado sin robot. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Carpeta} \texttt{herramientas/}} \\ \hline
+\texttt{comprobar.py}, \texttt{calibrar\_camara.py} & Comprobación previa del robot y la cámara; calibración de la geometría (escribe \texttt{config/geometria.yaml}). \\ \hline
+\texttt{grabar\_dataset.py}, \texttt{escalon\_vyaw.py} & Conjuntos de datos (imágenes e IMU con hora común) y escalones de $v_{yaw}$. \\ \hline
+\texttt{analizar\_dataset.py}, \texttt{analizar\_escalon.py} & Balanceo, postura, velocidad y dirección de avance; retardo y constantes de tiempo del giro. \\ \hline
+\texttt{evaluar\_percepcion.py} & Detección, confianza, tiempo por fotograma y umbral fijo frente a adaptativo sobre un conjunto de datos. \\ \hline
+\texttt{reproducir.py}, \texttt{simular.py}, \texttt{metricas.py} & Todo el lazo sobre un conjunto de datos; tiradas simuladas de los cuatro niveles; métricas de la sección~9 por tirada. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Configuración y pruebas}} \\ \hline
+\texttt{config/seguidor.yaml}, \texttt{config/geometria.yaml} & Parámetros, ganancias y límites; geometría calibrada de la cámara. \\ \hline
+\texttt{tests/} & 107 pruebas automáticas (\texttt{pytest}): percepción, estimación, control, supervisor, vigilante y lazo simulado. \\ \hline
+\end{longtable}}

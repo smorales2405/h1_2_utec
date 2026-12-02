@@ -1,0 +1,34 @@
+% Hito 2: curva de pasos (6.3) y tabla por objeto (6.4).
+\begin{frame}[plain]
+\begin{Lienzo}
+\Cabecera{IV · Hito 2}{Hito 2: curva de pasos y tabla por objeto}
+\Figura{36}{82}{430}{250}{fig_curva_pasos}
+\Pie{36}{350}{430}{Curva de pasos (10 nov): pico de inclinación y de giro del torso al ir a dos poses y volver, en 30, 20, 10 y 8 s.}
+\CifraBarra[30]{50}{396}{190}{0 pasos}{a cualquier duración: ≤ 0.19° de pitch y ≤ 0.31° de giro}
+\CifraBarra[30]{268}{396}{198}{8 s}{duración mínima en el fichero: el tope de la sección 10}
+% Tabla por objeto
+\Texto{490}{100}{Arial}{15}{000000}{\bfseries Tabla por objeto (\texttt{config/objetos.yaml})}
+\Tabla{490}{112}{p{78bp}p{120bp}p{134bp}p{102bp}}{%
+\FCab
+\CabI{78}{24}{13}{Objeto} & \CabI{120}{24}{13}{Dedos} & \Cab{134}{24}{13}{FORCE\_SET (gf)} & \Cab{102}{24}{13}{Altura de agarre}\\\hline
+\FGris
+\CelNI{78}{28}{12.5}{Cubo} & \CelI{120}{28}{12.5}{medio, índice, pulgar} & \Cel{134}{28}{12.5}{300 / 300 / 450} & \Cel{102}{28}{12.5}{5.8 cm}\\\hline
+\FBlanca
+\CelNI{78}{28}{12.5}{Cilindro} & \CelI{120}{28}{12.5}{índice y pulgar} & \Cel{134}{28}{12.5}{— / 300 / 450} & \Cel{102}{28}{12.5}{7.2 cm}\\\hline
+\FGris
+\CelNI{78}{28}{12.5}{Prisma} & \CelI{120}{28}{12.5}{medio, índice, pulgar} & \Cel{134}{28}{12.5}{250 / 250 / 400} & \Cel{102}{28}{12.5}{4.2 cm}\\\hline
+\FBlanca
+\CelNI{78}{28}{12.5}{Esfera*} & \CelI{120}{28}{12.5}{medio, índice, pulgar} & \Cel{134}{28}{12.5}{300 / 300 / 450} & \Cel{102}{28}{12.5}{5.0 cm}\\\hline
+}
+\Nota{490}{278}{434}{*Con tres dedos, solo en el gemelo (8 de 8 sitios); en el robot, pendiente.}
+\Recuadro{490}{292}{434}{213}
+\Acento{490}{292}{505}
+\Cuerpo{508}{314}{406}{13.5}{%
+\Sub{La mano}\Esp{3}
+\Vin{FORCE\_SET escrito antes de cada cierre, como mucho 800 gf por dedo; el cierre en vacío, calibrado por mano.}\Esp{2}
+\Vin{Agarre comprobado por dedo antes de levantar: si para por fuerza, «lleno»; si cierra del todo, «vacío».}\Esp{3}
+\Vin{Corte a 1200 gf en 3 lecturas seguidas: la mano da lecturas sueltas corruptas (3187 gf).}\Esp{3}
+\Vin{El táctil no responde por Modbus TCP: el contacto se mide con la fuerza del índice.}\Esp{3}
+\Vin{Pendiente: la fuerza real frente a FORCE\_SET, con la báscula.}}
+\end{Lienzo}
+\end{frame}

@@ -1,0 +1,107 @@
+\subsection{Percepción de la línea (6.2)}
+\label{sec:percepcion}
+
+La percepción (\texttt{seguidor/percepcion.py}) trabaja sobre una \textbf{vista desde arriba} del suelo de 1~cm por píxel. En ella busca, fila a fila, una franja de 5~cm con contraste \textbf{a los dos lados}, en las dos polaridades y con un \textbf{umbral adaptativo}. Toma como línea la \textbf{cadena continua} de puntos que nace bajo el robot (cortada en huecos de más de 0.5~m) y la ajusta con una recta o una parábola. Donde acaba la línea busca la barra o la esquina, y devuelve además una \textbf{confianza} entre 0 y 1. Se evaluó con \texttt{herramientas/evaluar\_percepcion.py} frente a un detector independiente (Hito~2, Figura~\ref{fig:percepcion}).
+
+\begin{Pregunta}{6.2.1}
+¿Color, infrarrojo o profundidad? El infrarrojo no depende de la luz ambiente, pero el emisor de la D435i proyecta un patrón de puntos: ¿qué pasa al apagarlo y qué se pierde?
+\end{Pregunta}
+
+El infrarrojo ve más suelo (6.1.1), y la profundidad no distingue la cinta del suelo, así que solo sirve para calibrar. Para decidir sobre el emisor se grabó el mismo recorrido sin y con él (Tabla~\ref{tab:emisor}). La cinta se ve igual, porque absorbe también los puntos, pero estos son estructuras pequeñas que el filtro de línea confunde con la cinta: el margen frente a falsos positivos cae casi 4 veces. Al apagarlo se pierde la calidad de la profundidad, que pasa a dispersar 3--15~cm entre 0.5 y 3~m.
+
+\begin{table}[!htbp]
+\centering
+\caption{Mismo recorrido sin y con el emisor (robot de pie, cinta negra).}
+\label{tab:emisor}
+\renewcommand{\arraystretch}{1.15}
+{\footnotesize
+\begin{tabular}{|l|c|c|}
+\hline
+ & \textbf{Sin emisor} & \textbf{Con emisor} \\ \hline
+Contraste de la cinta (niveles de gris) & 62.6 & 62.0 \\ \hline
+Respuesta del filtro en la cinta / 1~\% más alto del suelo & \textbf{21.2} & \textbf{5.6} \\ \hline
+\end{tabular}}
+\end{table}
+
+\begin{Respuesta}
+\textbf{Infrarrojo con el emisor apagado} para andar, y encendido solo para calibrar. Al apagarlo se pierde la profundidad fiable, que no hace falta para seguir la cinta, y se gana un margen 4 veces mayor frente a falsos positivos.
+\end{Respuesta}
+
+\begin{Pregunta}{6.2.2}
+¿Qué umbral sobrevive a la zona de sombra del nivel 3? Comparar un umbral fijo con uno adaptativo sobre el conjunto de datos, con números.
+\end{Pregunta}
+
+Se compararon un umbral \textbf{fijo} de 15 niveles de gris y el \textbf{adaptativo}, de 6 veces el ruido robusto de cada franja (mínimo 6 niveles), de dos formas:
+
+\begin{itemize}
+    \item \textbf{Sombra sintética} sobre los recorridos grabados (Tabla~\ref{tab:sombra_sintetica}). Cuando el contraste de la cinta baja de 15 niveles, el fijo solo ve la línea hasta 1.2~m y, además, da más confianza justo cuando ve menos. El adaptativo la sigue hasta 3~m y baja la confianza con el contraste.
+    \item \textbf{Sombra real}: las tres tiradas del nivel~3 con el hueco de 40~cm, con luz, con las luces apagadas sobre el tramo final y con toda la zona a oscuras. El robot las completó con el adaptativo, y para este informe se pasaron sus imágenes por la percepción con cada umbral (Figura~\ref{fig:umbral_sombra}). Con luz, los dos se parecen (80~\% frente a 73~\% de fotogramas con la línea); a oscuras, el fijo cae al 46~\% frente al 64~\% del adaptativo, y en el primer semicírculo, al 29~\% frente al 87~\%.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\caption{Sombra sintética: confianza y alcance de la línea detectada.}
+\label{tab:sombra_sintetica}
+\renewcommand{\arraystretch}{1.15}
+{\footnotesize
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Luz en la sombra} & \textbf{Contraste} & \textbf{Adaptativo} & \textbf{Fijo (15 niveles)} \\ \hline
+$\times$1.0 & 60 niveles & 1.00, hasta 2.99~m & 0.97, hasta 2.99~m \\ \hline
+$\times$0.5 & 30 niveles & 1.00, hasta 2.99~m & 0.49, hasta 2.99~m \\ \hline
+$\times$0.25 & 15 niveles & 0.61, hasta 2.99~m & 0.72, hasta \textbf{1.21~m} \\ \hline
+$\times$0.15 & 9 niveles & 0.36, hasta 2.99~m & 0.71, hasta \textbf{1.20~m} \\ \hline
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{fig_umbral_sombra.pdf}
+    \caption{Fotogramas con la línea detectada (confianza $\ge 0.5$) en las tres tiradas del nivel~3 con el hueco, por tramos de tiempo (aproximadamente: recta, primer semicírculo, segundo semicírculo y tramo final), con cada umbral. La caída del segundo semicírculo, con los dos umbrales, se debe a un límite del detector (6.2.3), no a la luz.}
+    \label{fig:umbral_sombra}
+\end{figure}
+
+\begin{Respuesta}
+\textbf{Sobrevive el adaptativo.} Con sombra sintética, el fijo pierde la línea más allá de 1.2~m y el adaptativo la sigue hasta 3~m. Con la zona real a oscuras, el adaptativo la detecta en el 64~\% de los fotogramas frente al 46~\% del fijo (87~\% frente a 29~\% en el primer semicírculo).
+\end{Respuesta}
+
+\begin{Pregunta}{6.2.3}
+¿Qué región de la imagen se procesa y por qué? ¿Una sola o varias franjas a distintas distancias?
+\end{Pregunta}
+
+Una sola región, la vista desde arriba de 0.2 a 3.0~m por delante y $\pm$1~m a los lados. Empieza en 0.2~m para dejar fuera el borde de la imagen, y acaba en 3~m porque más allá la cinta ocupa menos de tres filas (6.1.3). Dentro, la línea se busca fila a fila. Cuatro franjas (0.2--0.8, 0.8--1.5, 1.5--2.5 y 2.5--3.0~m) cuentan dónde se ve, y hay dos ajustes: el de toda la vista da la barra y la esquina, y el de los primeros 0.8~m da la línea para el control. Con una recta y la curva de 1~m en la misma vista, una parábola de toda la vista sesgaba el ángulo hasta $+29$°; el reajuste hasta 0.8~m lo deja en $\pm$1.5°. La búsqueda por filas no sigue una cinta a más de $\sim$65° del eje, lo que en el nivel~3 obligó a pausas para girar (sección~\ref{sec:resultados}).
+
+\begin{Respuesta}
+Una región, la vista desde arriba de 0.2 a 3.0~m y $\pm$1~m. Dentro hay cuatro franjas para contar dónde se ve la línea, un ajuste de toda la vista para la barra y la esquina, y otro de los primeros 0.8~m para el control.
+\end{Respuesta}
+
+\begin{Pregunta}{6.2.4}
+¿Cómo se distingue la línea de la barra de fin, de una junta del suelo o de la sombra de una persona?
+\end{Pregunta}
+
+\begin{itemize}
+    \item \textbf{Ancho y contraste a los dos lados}: un borde (puerta, mueble, límite de una sombra) solo tiene contraste a un lado; una junta, más fina que la cinta, responde menos a un filtro de 5~cm.
+    \item \textbf{Cadena que nace bajo el robot}: un tramo que solo empieza lejos pierde la confianza entre 0.9 y 1.6~m. Así se evitó tomar por línea la barra alineada con el robot en el nivel~3.
+    \item \textbf{La barra}: cinta transversal medida en perpendicular a la línea donde esta acaba. Si aparece a los dos lados es la barra; si solo a uno, la esquina. Se confirma con 5 avistamientos.
+    \item \textbf{Puerta de la estimación}: una medida a más de 25~cm o 25° de la línea prevista no se usa.
+\end{itemize}
+
+Con estas reglas se descartaron los distractores que aparecieron en los datos: una X pintada, el pórtico, reflejos de focos, zapatillas de personas y cantos de muebles. No se hizo una prueba específica con la sombra de una persona; si cubre la cinta, el caso es el de 6.2.2. Un distractor que no se descartó fue una cinta rayada de peligro junto a la curva del nivel~2, con más contraste que la línea: se tapó, como pide el enunciado con los 1.5~m libres.
+
+\begin{Respuesta}
+Por geometría y no solo por brillo: franja de 5~cm con contraste a los dos lados, cadena que nace bajo el robot, barra medida en perpendicular donde acaba la línea y confirmada 5 veces, y una puerta de 25~cm y 25° frente a la línea prevista.
+\end{Respuesta}
+
+\begin{Pregunta}{6.2.5}
+¿Qué significa la confianza que devuelve el bloque y cómo se calcula? ¿Cuánto tarda la percepción por fotograma en el PC2?
+\end{Pregunta}
+
+La confianza dice cuánto se parece lo detectado a una cinta que nace bajo el robot:
+\[
+c = c_{\mathrm{filas}}\cdot c_{\mathrm{contraste}}\cdot c_{\mathrm{residuo}}\cdot c_{\mathrm{inicio}},
+\]
+con $c_{\mathrm{filas}}=\min(1, n_{\mathrm{línea}}/0.6\,n_{\mathrm{filas}})$; $c_{\mathrm{contraste}}$, la respuesta mediana del filtro dividida entre 4 umbrales (o el contraste en niveles dividido entre 40); $c_{\mathrm{residuo}} = 1-\mathrm{RMS}/0.04$~m; y $c_{\mathrm{inicio}}$, que pasa de 1 a 0 si la línea empieza entre 0.9 y 1.6~m. Vale 0.8--0.9 en recta con buena luz, 0.5--0.6 con reflejos y $\sim$0.4 a oscuras. Con ella, la estimación usa las medidas con $c\ge0.35$, el robot empieza a seguir con 5 medidas de $c\ge0.45$, y la velocidad es plena desde 0.5 y nula por debajo de 0.3.
+
+\begin{Respuesta}
+Producto de la fracción de filas con línea, el contraste, la calidad del ajuste y que la línea nazca bajo el robot. La percepción tarda \textbf{3.1--3.4~ms} por fotograma en el PC2 sobre los datos grabados y \textbf{5--6~ms} de mediana en vivo (p95 de 9--13~ms), frente a 33~ms disponibles.
+\end{Respuesta}

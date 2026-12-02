@@ -1,0 +1,427 @@
+% !TeX program = xelatex
+% Guion literal de la presentación de manipulación (socialización de los retos técnicos).
+% Compilar desde esta carpeta con ./compilar.sh: tiempos.py calcula los tiempos (tiempos.tex) y
+% XeLaTeX compila con las fuentes de ../fuentes.
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[a4paper,top=2.2cm,bottom=2.2cm,left=2.3cm,right=2.3cm,headheight=15pt]{geometry}
+\usepackage{xcolor}
+\usepackage{array,booktabs,longtable}
+\usepackage{ragged2e}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\setlist{before=\RaggedRight}
+\setmainfont{Carlito}[Path=../fuentes/,Extension=.ttf,
+  UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\definecolor{CianUTEC}{HTML}{00E1FF}
+\definecolor{GrisUTEC}{HTML}{4E4B4C}
+\definecolor{GrisRecorte}{HTML}{8A8788}
+% Sin partición de palabras: los patrones cargados son los ingleses.
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+% Sin partición, el \RaggedRight de ragged2e necesita margen para no dejar líneas largas.
+\tolerance=2000 \emergencystretch=3em
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{GrisUTEC}Guion · Socialización de los retos técnicos – Unitree H1-2}
+\fancyhead[R]{\small\color{GrisUTEC}Manipulación}
+\fancyfoot[C]{\small\color{GrisUTEC}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Tiempos calculados por tiempos.py (si aún no existe, los tramos salen como «–»).
+\IfFileExists{tiempos.tex}{\input{tiempos.tex}}{%
+  \def\TiempoTotal{–}\def\TiempoSinRecortes{–}\def\PalabrasTotal{–}\def\NumClics{–}
+  \def\TiempoVideos{–}\def\PPM{150}\def\MapaDeTiempos{}\def\Reparto{}}
+\newcounter{bloque}
+\newcommand{\Tramo}{\ifcsname tramo\arabic{bloque}\endcsname\csname tramo\arabic{bloque}\endcsname\else –\fi}
+
+% Recuadro de una diapositiva, de la parte de un ponente o de un vídeo: {diapositiva}{título}{ponente}
+\newtcolorbox{Bloque}[3]{enhanced,colback=white,colframe=GrisUTEC,
+  boxrule=0.6pt,arc=2pt,left=10pt,right=10pt,top=8pt,bottom=8pt,before skip=10pt,
+  code={\stepcounter{bloque}},
+  title={\textbf{Diapositiva #1 · #2}\hfill \textbf{#3} · \Tramo},
+  fonttitle=\normalsize,coltitle=white,colbacktitle=GrisUTEC}
+% Texto que se dice, en letra grande para leer de pie.
+\newcommand{\Texto}{\fontsize{15}{24}\selectfont\RaggedRight\setlength{\parskip}{9pt}}
+% Frase recortable si en el ensayo falta tiempo.
+\newcommand{\Recorte}[1]{{\color{GrisRecorte}\itshape #1}}
+% Avanzar la diapositiva; el argumento opcional es el ponente que sigue, si cambia.
+\newcommand{\Clic}[1][]{\par\vspace{2pt}\hfill\if\relax\detokenize{#1}\relax\else
+  {\small\bfseries\color{GrisUTEC}sigue #1}\enspace\fi\colorbox{CianUTEC}{\small\bfseries CLIC →}}
+% Pasar la palabra sin cambiar de diapositiva.
+\newcommand{\Pasa}[1]{\par\vspace{2pt}\hfill\colorbox{GrisUTEC!15}{\small\bfseries PASA A #1 →}}
+% Vídeo con botón en el PDF: {texto del botón}{segundos que se muestran}{indicación}
+\newcommand{\Video}[3]{{\normalsize\colorbox{GrisUTEC}{\color{white}\small\bfseries
+  PULSAR «#1» · #2 s}\enspace\color{GrisUTEC}\small #3; mientras corre:\par
+  \vspace{4pt}}}
+% Vídeo que se abre a mano, fuera del PDF: {qué vídeo}{segundos que se muestran}{indicación}
+\newcommand{\VideoMano}[3]{{\normalsize\colorbox{GrisUTEC}{\color{white}\small\bfseries
+  ABRIR A MANO: #1 · #2 s}\enspace\color{GrisUTEC}\small #3; mientras corre:\par
+  \vspace{4pt}}}
+
+\begin{document}
+\RaggedRight
+{\LARGE\bfseries Guion de la presentación de manipulación\par}
+\vspace{4pt}
+{\large\color{GrisUTEC}\raggedright Clasificación de objetos con el humanoide Unitree H1-2 · Socialización de los retos técnicos – Unitree H1-2 · 13 de noviembre de 2026\par}
+\vspace{2pt}
+{\color{GrisUTEC}Miguel Olortegui · Sergio Morales · Axel Cespedes\par}
+\vspace{12pt}
+
+\textbf{Cómo usarlo}
+\begin{itemize}[leftmargin=14pt,itemsep=2pt,topsep=2pt]
+\item Cada recuadro es una diapositiva, la parte de un ponente o un vídeo, en el mismo orden que el PDF. A la derecha del título, quién habla y cuándo. Al terminar el texto, \colorbox{CianUTEC}{\small\bfseries CLIC →} (\NumClics{} en total); \colorbox{GrisUTEC!15}{\small\bfseries PASA A …} es dar la palabra sin cambiar de diapositiva.
+\item \textbf{Reparto propuesto}, según los roles de la diapositiva 2: \textbf{Miguel} abre, presenta el reto y la decisión del arnés (1–5) y después la seguridad, el simulacro y el registro de tiradas (15–17); \textbf{Sergio}, la arquitectura y el desarrollo por hitos (6–14); \textbf{Axel}, los resultados y la síntesis (18–24). En la diapositiva 2, cada uno presenta su rol.
+\item Duración estimada a \PPM{} palabras por minuto, contando las cifras como se dicen, con una pausa de 1 s en cada cambio y lo que se muestra de los vídeos (\TiempoVideos): \textbf{\TiempoTotal} con todo el texto y \textbf{\TiempoSinRecortes} sin las frases recortables. Si en el ensayo cada uno habla más rápido o más lento, la proporción se mantiene.
+\item Las frases en \Recorte{gris y cursiva} son recortables: se pueden saltar sin que el resto pierda sentido.
+\item Las cifras son las de la presentación: resultados hasta las 13:55 del 13 de noviembre. Si antes de presentar hay tiradas nuevas (la esfera, por ejemplo), hay que cambiar las cifras aquí y en las diapositivas.
+\item Al final están las preguntas probables, con quién responde cada una.
+\end{itemize}
+
+\textbf{Antes de empezar, en el equipo de la sala}
+\begin{itemize}[leftmargin=14pt,itemsep=2pt,topsep=2pt]
+\item Abrir \texttt{main.pdf} desde la carpeta \texttt{presentacion/}: los botones abren \texttt{videos/…mp4} con una ruta relativa al PDF.
+\item Probar los cuatro botones: «Vídeo simulación» (diapositiva 14) y los del cubo, el cilindro y el prisma (19, 20 y 21). El visor pregunta antes de abrir el vídeo; aceptar. Si no se abren, tener \texttt{videos/} abierto en el explorador para lanzarlos a mano, o comentar las fotos de la diapositiva con el mismo texto.
+\item \textbf{El vídeo del nivel 1 no está en el PDF} (dura 6 min): dejarlo abierto en un reproductor, en pausa al empezar la primera bajada, para la diapositiva 18. Cada diana tarda unos 110 s en la tirada: \textasciitilde40 s hasta ponerse encima, \textasciitilde13 s de bajada y \textasciitilde48 s de vuelta a la observación. El guion cuenta un minuto: un toque completo.
+\item El vídeo de la simulación (rehecho el 13 de noviembre con el modelo actual de las manos) dura 2 min 34 s; el guion lo corta a los 40 s, con el cilindro ya en la bandeja roja. Si sobra tiempo, puede seguir: después van el prisma, la esfera y el cubo.
+\item Pantalla completa y, si es posible, un puntero o control remoto para quien hable.
+\end{itemize}
+
+\vspace{6pt}
+\noindent\begin{minipage}{\linewidth}
+\textbf{Reparto del tiempo}\par
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+\textbf{Ponente} & \textbf{Palabras} & \textbf{Duración} & \textbf{Parte}\\
+\midrule
+\Reparto
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\newpage
+\textbf{Mapa de tiempos}\par
+{\small
+\begin{longtable}{@{}c p{6.9cm} l r r r@{}}
+\toprule
+\textbf{Diap.} & \textbf{Recuadro} & \textbf{Ponente} & \textbf{Palabras} & \textbf{Duración} & \textbf{Termina en}\\
+\midrule
+\endhead
+\MapaDeTiempos
+\bottomrule
+\end{longtable}}
+
+\newpage
+\noindent\begin{minipage}{\linewidth}
+\textbf{Cómo leer las cifras y los nombres} (con punto decimal, como en las diapositivas)\par
+\small
+\begin{tabular}{@{}l p{11.2cm}@{}}
+\toprule
+\textbf{En pantalla} & \textbf{Se dice}\\
+\midrule
+D435i · H1-2 & «de cuatrocientos treinta y cinco i» · «hache uno dos»\\
+\texttt{rt/arm\_sdk} · \texttt{rt/lowcmd} & «arm es de ka» · «low command» (los dos canales de órdenes de Unitree)\\
+ArUco · MuJoCo · ZMQ & «arúco» · «mu-jo-co» · «zeta eme cu»\\
+FORCE\_SET & «fors set»: la fuerza máxima que se escribe a cada dedo antes de cerrar\\
+gf & «gramos-fuerza» (1200 gf, «mil doscientos gramos-fuerza»)\\
+13.9 mm · 2.25° & «trece punto nueve milímetros» · «dos punto veinticinco grados»\\
+1.57 px & «uno punto cincuenta y siete píxeles»\\
+−0.03…+0.09° & «de menos cero punto cero tres a cero punto cero nueve grados»\\
+4 de 13 · 2/9 & «cuatro de trece» · «dos de nueve»\\
+≤ 0.56° & «como mucho cero punto cincuenta y seis grados»\\
+0.25 rad · 500 Hz & «cero punto veinticinco radianes» · «quinientos hercios»\\
+011303, 092451… & números de tirada: no hace falta leerlos; basta la fecha\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+% ════════════════════════════════════════════════════════════════════════════
+% Apertura
+% ════════════════════════════════════════════════════════════════════════════
+\begin{Bloque}{1}{Portada}{Miguel}
+\Texto
+Buenas tardes con todos. Somos el equipo del reto de manipulación con el humanoide Unitree H1-2: Sergio Morales, Axel Cespedes y yo, Miguel Olortegui. El reto es convertir al robot en una estación de clasificación: coger cuatro objetos guiado por la cámara de la cabeza y dejar cada uno en su bandeja sin dar un paso. Les vamos a contar cómo lo interpretamos, la arquitectura que propusimos, cómo la desarrollamos por hitos y los resultados que tenemos hasta hoy.
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{2}{Equipo y responsabilidades}{Miguel}
+\Texto
+Empiezo por los roles. Yo soy el operador de seguridad: tengo el mando en la mano en todas las tiradas, con la parada lista y sin ninguna otra tarea. Como el robot trabaja de pie dentro de un arnés, colgado de un pórtico con polipasto, también me encargo de colgarlo, apoyarlo, centrar la cuerda y volver a colgarlo en cada sesión. Nadie entra al alcance de los brazos mientras se mueven, y los objetos se colocan con los brazos a cero. \Recorte{Antes de cada tirada compruebo que el montaje está en su sitio y el robot, nivelado.}
+\Pasa{SERGIO}
+\end{Bloque}
+
+\begin{Bloque}{2}{Equipo y responsabilidades}{Sergio}
+\Texto
+Yo soy el responsable de desarrollo: la arquitectura de siete bloques y su código, el control del cuerpo en el arnés y el gemelo del montaje en MuJoCo, la calibración de la cámara, la curva de pasos, la tabla por objeto y las pruebas automáticas. También despliego el programa en el robot y analizo el registro de cada tirada antes de repetirla.
+\Pasa{AXEL}
+\end{Bloque}
+
+\begin{Bloque}{2}{Equipo y responsabilidades}{Axel}
+\Texto
+Y yo, el responsable de documentación: llevo el registro de cada tirada, mido con wincha y báscula la mesa, las bandejas y los objetos, y ordeno las fotos, los vídeos y los datos para las métricas de la sección 9 y el informe. Abajo están las reglas que seguimos todos: los hitos en orden; el nivel 1 y el primer objeto, al doble de la duración mínima; ESPACIO en el terminal para la salida segura; y ninguna tirada fallida se repite sin analizar antes su registro.
+\Clic[Miguel]
+\end{Bloque}
+
+% ════════════════════════════════════════════════════════════════════════════
+% I · Interpretación del reto
+% ════════════════════════════════════════════════════════════════════════════
+\begin{Bloque}{3}{Qué pide el reto}{Miguel}
+\Texto
+El reto pide que el H1-2, de pie delante de una mesa, localice con la cámara RealSense D435i de la cabeza cuatro objetos puestos al azar, los reconozca, los coja con las manos Inspire y deje cada uno en su bandeja, sin dar un solo paso. Lo que escribimos nosotros no es el equilibrio, sino la cadena que va de un píxel a un objeto en su bandeja: calibración, percepción, planificación, brazo, mano y supervisor.
+
+A la derecha, seis razones por las que esto no es un brazo industrial, con lo que medimos. El cuerpo reacciona a los brazos: con la marcha de Unitree, 8 de 11 intentos acabaron en un paso. El brazo no llega exactamente a donde se le manda: bajando a la mesa, la mano iba de 8 a 19 milímetros por encima. Nadie sabe dónde está la cámara: la calibramos a 13.9 milímetros y 2.25 grados de donde la pone el modelo. Al tocar la mesa, la fuerza del índice no sube: baja. \Recorte{La cámara mide mal la profundidad de las superficies claras.} Y cada objeto pide su propio agarre.
+
+Por eso, como dice el recuadro, nuestra lectura fue medir antes de diseñar, probar cada cambio antes en el gemelo y tener el cuerpo quieto en el arnés.
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{4}{La estación, los objetos y los niveles}{Miguel}
+\Texto
+Así es la estación. A la izquierda, el montaje medido, visto desde arriba en el marco del torso del robot: la mesa, la zona de recogida en cian, las cuatro bandejas y las cruces del nivel 1. A la derecha comparamos lo que pide el PDF con lo que montamos. La mesa es un carrito negro de 77.8 por 48.8 centímetros, y su borde queda a unos 14 centímetros del pecho, dentro de los 10 a 35 que pide el enunciado. La zona de recogida tiene 16 centímetros de fondo en vez de 25: es lo que la cámara ve y la mano alcanza a la vez. \Recorte{Las bandejas están a 28 centímetros de la línea media y se asignan por color.}
+
+Debajo, los cuatro objetos, pesados y medidos: un cubo blanco, un cilindro azul, un prisma naranja y una esfera gris, cada uno con su bandeja. Y abajo, los cuatro niveles: tocar dianas; coger y colocar los cuatro objetos, uno a uno; clasificarlos a la vez con las dos manos; y, de mérito, colocar uno girado 90 grados.
+\Clic
+\end{Bloque}
+
+% ════════════════════════════════════════════════════════════════════════════
+% II · Arquitectura
+% ════════════════════════════════════════════════════════════════════════════
+\begin{Bloque}{5}{Decisión: de pie en el arnés por rt/lowcmd}{Miguel}
+\Texto
+La decisión más importante la tomamos al principio. El PDF pide mover los brazos por \texttt{rt/arm\_sdk}, con la marcha de Unitree equilibrando el cuerpo. Lo probamos: ninguno de 11 intentos pasó del cuarto tramo de 34; 8 acabaron en un paso, y 2 de ellos antes de mover el brazo, solo con la rampa de peso.
+
+El cambio fue controlar las 27 juntas por \texttt{rt/lowcmd} a 500 hercios, con el robot en el arnés que ven en las fotos: las piernas se quedan en su postura con un par de sostén, un estabilizador mueve los tobillos con la IMU y la cuerda del polipasto queda floja, como seguro. El resultado: las piernas no andan y no ha habido pasos en ninguna tirada.
+
+Esta decisión la autorizó el instructor el 15 de octubre, porque la sección 10 pide solo \texttt{rt/arm\_sdk}. Del resto de la sección 10 mantenemos todo: la duración y la velocidad de los movimientos, los límites de fuerza de la mano y la salida segura. Lo que cambia son las ganancias de los brazos, las que probamos en el Hito 0: el hombro llega a 280, por encima del tope de 150.
+
+Sergio les presenta ahora la arquitectura.
+\Clic[Sergio]
+\end{Bloque}
+
+\begin{Bloque}{6}{Siete bloques con interfaces declaradas}{Sergio}
+\Texto
+Gracias, Miguel. La sección 5 pide siete bloques con interfaces declaradas, y así está organizado el código. Arriba, el flujo: la imagen de color y profundidad entra a percepción, que entrega los objetos en el marco del torso; planificación elige la mano, el agarre y los puntos de paso; y el supervisor, con su vigilante, ejecuta el plan con el bloque del brazo, que manda las consignas a 500 hercios a través del programa del arnés, y con el de la mano, que habla con las manos Inspire por Modbus. La calibración es un fichero con fecha que usan la percepción y la planificación, y todo queda en el registro.
+
+En la tabla, cada bloque con su entrada, su salida, el requisito y cómo lo cumplimos. Por ejemplo: la percepción funciona igual sobre datos grabados que en vivo; cada plan se comprueba en el gemelo antes de ejecutarse; y la mano escribe siempre la fuerza máxima antes de cerrar. \Recorte{El supervisor tiene 16 estados con nombre y su salida segura deja los brazos a cero.}
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{7}{Despliegue: el lazo corre en el robot}{Sergio}
+\Texto
+Todo el lazo corre en el PC2 del robot, en tres procesos. La cámara necesita permisos de administrador y el DDS de Unitree falla bajo sudo, así que va en un proceso aparte, que pasa cada fotograma por ZMQ local. El programa del arnés sostiene el cuerpo y presta los brazos al de manipulación, que hace la percepción, el plan, el supervisor, las manos y el registro.
+
+Abajo, por qué así. Si el programa de manipulación deja de dar señales durante 2 segundos, el arnés congela los brazos; y si el arnés para, la manipulación hace su salida segura. Si todo calla, los motores quedan sin par a los 0.2 segundos y el robot cae en la cuerda, que es el seguro. \Recorte{El portátil y el PC de simulación solo despliegan, lanzan y analizan: no están en el lazo.}
+\Clic
+\end{Bloque}
+
+% ════════════════════════════════════════════════════════════════════════════
+% III · Plan de trabajo
+% ════════════════════════════════════════════════════════════════════════════
+\begin{Bloque}{8}{Plan por hitos: lo exigido y lo hecho}{Sergio}
+\Texto
+El trabajo siguió los hitos de la sección 8, más un Hito 0 nuestro: poner al robot de pie en el arnés, del 15 al 17 de octubre. En el Hito 1 fijamos la mesa y las bandejas con el mapa de alcance. En el Hito 2, la calibración de la cámara, la curva de pasos y la tabla por objeto. La percepción y la planificación se probaron antes sobre datos grabados y en el gemelo, y el simulacro del Hito 3, primero en el gemelo y después en el robot, con la ida a la pose de observación y la vuelta, el 10 de noviembre.
+
+Abajo, la línea de tiempo: el 11 de noviembre tocamos las cuatro dianas del nivel 1, el 12 colocamos el primer cubo y hoy, 13, el cilindro y el prisma. \Recorte{Las fechas son en hora de Lima: las carpetas del robot llevan su reloj, 13 horas por delante.}
+\Clic
+\end{Bloque}
+
+% ════════════════════════════════════════════════════════════════════════════
+% IV · Desarrollo por hitos
+% ════════════════════════════════════════════════════════════════════════════
+\begin{Bloque}{9}{Hito 0: de pie en el arnés, sin un paso}{Sergio}
+\Texto
+Hito 0: de pie en el arnés, sin un paso. A la izquierda, el procedimiento, que hacemos entre dos personas. El robot empieza colgado, con los brazos a cero. Se baja el polipasto y se enciende el estabilizador. Después se nivela, llevando la inclinación a la misma que tiene con la marcha de Unitree. Y al final se centra el pórtico y se sube el polipasto, hasta que la cuerda queda vertical y floja.
+
+Las cifras: cero pasos, porque las piernas siguen su postura; con los brazos moviéndose adelante y atrás, el torso queda entre −0.03 y 0.09 grados; el ciclo del lazo de 500 hercios no pasa de 7.6 milisegundos; y los pies llevan del 72 al 80 \% del peso.
+
+No salió a la primera: la tabla muestra lo que encontramos en el robot y cómo lo arreglamos. \Recorte{Por ejemplo, con el estabilizador solo proporcional el torso quedaba 3.4 grados adelante, y le añadimos una integral.} Todo se probó antes en simulación: con las piernas rígidas y sin apoyo, el robot cae en uno o dos segundos.
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{10}{Hito 1: dónde va la mesa y dónde las bandejas}{Sergio}
+\Texto
+Hito 1: dónde va la mesa y dónde las bandejas. El mapa de la izquierda cruza lo que ve la cámara con lo que la mano alcanza desde arriba, para dos distancias de la mesa. Tres cosas fijaron el montaje. Con los brazos a cero, el muslo toca el tablero si el borde está a menos de 0.28 metros. La cámara ve la mesa desde 0.40 metros y la mano llega hasta 0.56: por eso la zona útil tiene 16 centímetros de fondo. Y con las bandejas a 28 centímetros de la línea media, el 83 \% de los planes completos son válidos.
+
+La mesa y las bandejas se colocan con una herramienta que las mide en vivo frente a su objetivo, con un centímetro y un grado de tolerancia. Cada tirada lo vuelve a comprobar antes de pedir confirmación: 32 tiradas se pararon así, antes de mover un brazo.
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{11}{Hito 2: dónde está la cámara}{Sergio}
+\Texto
+Hito 2: dónde está la cámara. Pegamos un marcador ArUco en el dorso de cada mano y llevamos los brazos por 32 poses fijas, comprobadas antes en el gemelo para que no choquen. En cada una se guardan las juntas medidas y la imagen del marcador, y un ajuste encuentra dónde está la cámara. El residuo es de 1.57 píxeles, 1.7 milímetros, y la cámara resulta estar a 13.9 milímetros y 2.25 grados de donde la pone el modelo de Unitree. \Recorte{En el gemelo, donde la verdad se conoce, el método recupera la cámara a 1.3 milímetros.}
+
+Aprendimos tres cosas. Hay que ajustar con las juntas medidas, no con las mandadas. Esos dos grados están en los brazos, no en la cámara, y para coger es lo que importa. Y la profundidad mide un 2 \% de más a un metro, así que escalamos la mesa con la distancia entre sus marcadores. Arriba a la derecha, el gemelo superpuesto a la imagen real: coinciden a pocos píxeles.
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{12}{Hito 2: curva de pasos y tabla por objeto}{Sergio}
+\Texto
+La curva de pasos responde a cuánto se mueve el cuerpo según la duración del movimiento del brazo. Llevamos los brazos a dos poses y de vuelta en 30, 20, 10 y 8 segundos. En la gráfica, el pico de inclinación y de giro: no pasa de 0.19 grados de pitch ni de 0.31 de giro, con cero pasos a cualquier duración. Así que la duración mínima queda en 8 segundos, el tope de la sección 10.
+
+A la derecha, la tabla por objeto: qué dedos cierran, con qué fuerza y a qué altura se coge. El cubo, el prisma y la esfera, con tres dedos; el cilindro, con índice y pulgar. \Recorte{La esfera, de momento, solo en el gemelo.} La mano escribe siempre la fuerza antes de cerrar, como mucho 800 gramos-fuerza por dedo; el agarre se comprueba dedo a dedo antes de levantar; y la salida segura salta con 1200 gramos-fuerza en tres lecturas seguidas, porque la mano da lecturas sueltas corruptas. \Recorte{Nos falta medir la fuerza real con la báscula.}
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{13}{Percepción: del píxel al objeto en el torso}{Sergio}
+\Texto
+La percepción lleva cada píxel a un objeto en el marco del torso. Arriba, tres capturas reales de la cámara del robot con lo detectado y su confianza. El método: solo se mira la profundidad sobre la zona de recogida; se lleva al torso con la calibración; se quitan el propio brazo y lo que no levanta 12 milímetros de la mesa; se agrupan manchas vistas desde arriba, y cada una se reconoce por su color y su tamaño. Cada observación junta 5 fotogramas: con uno solo, el ángulo del cubo quieto variaba de −12 a 21 grados; con cinco, menos de un grado.
+
+Los resultados: 192 de 192 objetos reconocidos en las grabaciones, a 5 milímetros o menos de la wincha, y unos 190 milisegundos por observación. El problema es la cámara con superficies claras: la tapa blanca del cubo sale con un hueco, y la naranja del prisma, a 14 milímetros de sus 40, o no sale. Por eso la tapa en su color, y saturada en el infrarrojo, confirma la clase.
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{14}{Planificación: cada plan se prueba en el gemelo}{Sergio}
+\Texto
+Con el objeto en el torso, la planificación elige la mano del lado de su bandeja y resuelve la cinemática inversa con la palma hacia abajo. El giro de la mano frente al objeto se prueba en escalones de 5 a 20 grados, y gana el primero que tiene plan. Cada objeto son ocho tramos, desde ponerse sobre él hasta volver a la observación.
+
+Cada plan se comprueba en el gemelo antes de ejecutarlo: nada por debajo de 15 centímetros sobre la mesa, salvo el descenso final, y 2 centímetros de holgura con la mesa, las bandejas, el cuerpo y el otro brazo. En el robot, los tramos finos van en línea recta, guiados con la mano medida, a menos de 2.5 milímetros de la recta. En el gemelo, el nivel 2 sale 4 de 4. Veamos el principio de esa simulación.
+\end{Bloque}
+
+\begin{Bloque}{14}{Vídeo de la simulación}{Sergio}
+\Video{Vídeo simulación}{40}{aceptar el aviso del visor y cerrar a los 40 s, con el cilindro en la bandeja roja}
+\Texto
+El robot empieza con los brazos a cero y va a la pose de observación. La mano izquierda va hacia el cilindro, lo coge con el índice y el pulgar, como en el robot, y lo lleva a la bandeja roja. Arriba a la derecha, el contador de objetos colocados, y abajo, lo que ve la cámara de la cabeza.
+
+Miguel les cuenta ahora cómo cuidamos la seguridad.
+\Clic[Miguel]
+\end{Bloque}
+
+\begin{Bloque}{15}{Supervisor, vigilante y salida segura}{Miguel}
+\Texto
+Gracias, Sergio. La seguridad del programa está en el supervisor, una máquina de estados explícita. El robot toma los brazos, abre las manos y va a la pose de observación; observa, planifica, se mueve sobre el objeto, desciende y cierra. Solo con el agarre comprobado pasa a transportar; suelta, vuelve y observa otra vez para el siguiente objeto. Cuando no queda nada que coger, sale y termina.
+
+Desde cualquier estado, el vigilante manda la salida segura. A la derecha, sus condiciones: un giro del cuerpo de más de 5 grados, medido con la IMU sin su deriva; una inclinación de más de 10; un error del brazo que indique un choque; fuerza por encima del corte; la cámara, la mano o el robot sin responder; o una pierna fuera de su postura. La salida segura amplía la del PDF: congela el brazo, abre la mano, lo sube, lo lleva a la observación y al reposo, y solo entonces suelta el peso, \Recorte{porque con el peso a cero sobre la mesa, el brazo la barrería.}
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{16}{Hito 3: simulacro y salida segura}{Miguel}
+\Texto
+El simulacro del Hito 3. En la tabla, las pruebas. En el robot, la ida a la pose de observación y la vuelta, sin objeto, con cero pasos y los brazos a menos de 3.7 grados de la consigna; y las manos abriendo y cerrando en el aire. En el gemelo, la tirada completa y la salida segura al girar el cuerpo 6 grados; y en las pruebas del vigilante, una salida segura por cada causa. Nos falta verlo en el robot tapando la cámara y simulando un giro.
+
+En el robot ya ha habido cinco salidas seguras de verdad: tres por el corte de fuerza con el cubo, una por una pierna fuera de su postura en un toque de prueba, y una con Ctrl+C desde el terminal. Las cinco acabaron con los brazos en reposo antes de soltar el peso, y no hizo falta parar ninguna tirada con el mando. \Recorte{Además, hay 132 pruebas automáticas que corren en el PC de simulación.}
+\Clic
+\end{Bloque}
+
+% ════════════════════════════════════════════════════════════════════════════
+% V · Resultados
+% ════════════════════════════════════════════════════════════════════════════
+\begin{Bloque}{17}{101 tiradas en el robot}{Miguel}
+\Texto
+Hasta hoy a las 13:55 llevamos 101 tiradas en el robot, en cuatro días; la gráfica las muestra por día. 59 se completaron; 32 las paró la comprobación del montaje antes de mover un brazo, en rayado; 5 acabaron en salida segura; y otras 5 se cortaron antes de cerrar el registro. Además del nivel 1 y del nivel 2 están los toques de prueba: antes del nivel 2, cada mano baja en un punto libre hasta notar la mesa y corrige su altura.
+
+Detrás hay 45 sesiones de arnés, 87 grabaciones de la cámara y 21 registros de las manos. Cada tirada deja su carpeta con el estado del robot a 50 hercios, las manos, los eventos, las imágenes y un resumen, \Recorte{y de ahí salen todas las cifras que vamos a ver.}
+
+Axel les presenta ahora los resultados.
+\Clic[Axel]
+\end{Bloque}
+
+\begin{Bloque}{18}{Nivel 1: las cuatro dianas tocadas}{Axel}
+\Texto
+Gracias, Miguel. Nivel 1: tocar cuatro dianas, cruces de cinta, con la yema del índice, y que el robot note él mismo el contacto. El problema: la mano no notaba la mesa. Esperábamos que la fuerza del índice subiera al tocar, y no sube: baja. Además, la mesa medida estaba unos 10 milímetros baja, y el brazo baja a saltos de 4 a 6 milímetros por el rozamiento.
+
+El cambio: el contacto se detecta por la caída de la fuerza, de −12 a −121 gramos-fuerza, o por posición; y la bajada va en línea recta, guiada con la mano medida, con una pausa a 15 milímetros y el final despacio.
+
+El resultado: las cuatro cruces tocadas, el 11 de noviembre, a escala 2. En la tabla, cada diana: la yema paró a 9 milímetros o menos del centro, con 0 a 25 gramos-fuerza, lejos de los 2 centímetros y los 300 gramos-fuerza del PDF. \Recorte{Estas distancias las da la cinemática con las juntas medidas; la medida con regla está pendiente.} Veamos un toque.
+\end{Bloque}
+
+\begin{Bloque}{18}{Vídeo del nivel 1}{Axel}
+\VideoMano{el vídeo del nivel 1}{60}{desde la primera bajada; cerrar tras el primer toque y volver al PDF}
+\Texto
+La mano se pone sobre la cruz y baja despacio, con una pausa a 15 milímetros. Al notar la mesa se detiene, sin apretar, se retira y vuelve a la pose de observación para ir a la siguiente diana.
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{19}{Nivel 2 · cubo: cuatro colocados}{Axel}
+\Texto
+Nivel 2, empezando por el cubo, que fue el primer objeto. Tuvimos varios problemas: al principio no se reconocía, porque la profundidad deja un hueco en su tapa blanca; luego la pinza no quedaba centrada; y cogido por debajo de su centro de masas, el cubo giraba sobre la línea entre el pulgar y el índice y se escapaba. También hubo tres salidas seguras por el corte de fuerza.
+
+Los cambios: reconocer la tapa por su color, observar con 5 fotogramas y girar la mano en escalones, centrar los tres dedos sobre el cubo y cogerlo a 5.8 centímetros, con la línea pulgar–índice por encima del centro de masas.
+
+Resultado: 4 colocados en 13 tiradas, los cuatro al primer intento; el último, a escala 1, en 112 segundos. En la tabla, el giro del cuerpo no pasó de 0.56 grados. \Recorte{La fuerza sube durante el transporte, porque los dedos siguen cerrando y el pulgar cede: llegó a unos 130 gramos-fuerza del corte.} Veamos la tirada a escala 1.
+\end{Bloque}
+
+\begin{Bloque}{19}{Vídeo del cubo}{Axel}
+\Video{Vídeo cubo}{35}{aceptar el aviso del visor}
+\Texto
+La mano derecha baja sobre el cubo con tres dedos y cierra. Hacia el segundo 15 lo levanta, recto en la mano, y lo lleva a la bandeja naranja, a la izquierda de la imagen. Hacia el segundo 30 lo baja dentro y abre la mano.
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{20}{Nivel 2 · cilindro: dos dedos en vez de tres}{Axel}
+\Texto
+El cilindro. Con la receta del cubo, de tres dedos, giraba dentro de la pinza: el dedo medio lo empuja de lado, y se escapaba. Además, la comprobación lo daba por fallido porque el pulgar llegaba a su tope, aunque estaba apretando. Y un día la profundidad de la cámara se quedó parada sin avisar: «0 objetos» con el cilindro a la vista.
+
+Los cambios: una pinza de dos dedos, índice y pulgar, a 7.2 centímetros, que lo centra en su línea; un dedo en su tope cuenta como lleno si aprieta; al soltar se abren primero los dedos que sujetan; y la cámara solo entrega fotogramas nuevos.
+
+Resultado: 2 colocados en 8 tiradas, los dos al primer intento y a escala 1, en 108 y 107 segundos. \Recorte{Queda poco margen: el pulgar casi llega a su consigna de cierre, y algo más estrecho no cabría con esta pinza.}
+\end{Bloque}
+
+\begin{Bloque}{20}{Vídeo del cilindro}{Axel}
+\Video{Vídeo cilindro}{35}{aceptar el aviso del visor}
+\Texto
+La mano izquierda baja con el índice y el pulgar a los lados del cilindro y cierra. Lo levanta recto, sin girar, lo lleva a la bandeja roja, a la derecha de la imagen, y lo suelta dentro al final.
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{21}{Nivel 2 · prisma: visto por su tapa}{Axel}
+\Texto
+El prisma. Su problema es la cámara: la profundidad ve su tapa naranja a 14 milímetros de sus 40 de alto, y a veces no la ve, así que salía «0 objetos» con el prisma en la mesa. Además, cuando está en diagonal apuntando al robot, la mano izquierda no consigue alinearse.
+
+Los cambios: la tapa en su color confirma la clase y da la posición y el ángulo; y si la profundidad no la ve, vale que salga saturada en la imagen infrarroja. El prisma se coge tumbado, con tres dedos y el pulgar como tope.
+
+Resultado: 2 colocados en 9 tiradas, los dos al primer intento y a escala 1; el segundo, hoy mismo. En 6 no se reconoció y en una no hubo plan. \Recorte{El cambio del infrarrojo ya reconoce la tirada que falló hoy, pero falta verlo en el robot.}
+\end{Bloque}
+
+\begin{Bloque}{21}{Vídeo del prisma}{Axel}
+\Video{Vídeo prisma}{36}{aceptar el aviso del visor}
+\Texto
+La mano izquierda se pone sobre el prisma, cierra con tres dedos y lo levanta. Hacia el segundo 25 está sobre la bandeja azul, al fondo a la derecha, y lo baja y lo suelta dentro.
+\Clic
+\end{Bloque}
+
+% ════════════════════════════════════════════════════════════════════════════
+% VI · Síntesis
+% ════════════════════════════════════════════════════════════════════════════
+\begin{Bloque}{22}{Resumen: métricas de la sección 9}{Axel}
+\Texto
+En resumen, con las métricas de la sección 9. El nivel 1, completo: las cuatro dianas. En el nivel 2, tres de los cuatro objetos por separado: 4 cubos, 2 cilindros y 2 prismas colocados, todos al primer intento. La esfera está en curso: la percepción ya la ve con 0.91 de confianza, y su agarre de tres dedos funciona en el gemelo en 8 de 8 sitios.
+
+En las tiradas colocadas, el giro del cuerpo no pasó de 0.56 grados, lejos de los 5 en que para el vigilante; la inclinación quedó por debajo de un grado, salvo un tirón de la cuerda al volver a reposo; la fuerza por dedo no pasó de 1069 gramos-fuerza, por debajo del corte de 1200; y no hubo intervenciones con el mando. \Recorte{Abajo a la izquierda, el resultado de cada tirada por objeto: lo que más falló fue reconocer el prisma.}
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{23}{Conclusiones y pendientes}{Axel}
+\Texto
+Para cerrar, cuatro conclusiones. Primero, con el cuerpo quieto en el arnés, gracias a la decisión autorizada de controlarlo por \texttt{rt/lowcmd}, no hubo pasos y el giro quedó por debajo de 0.6 grados. Segundo, medir antes de diseñar cambió el diseño: la calibración, la curva de pasos y descubrir que la fuerza baja al tocar. Tercero, tenemos el nivel 1 completo y tres objetos del nivel 2 colocados por separado. Y cuarto, cada fallo se analizó con su registro: 101 tiradas y 77 apartados de resultados, y cada cambio, probado antes en el gemelo.
+
+Lo que queda, a la derecha: la esfera en el robot y los cuatro objetos en una sola tirada, que completan el nivel 2; los niveles 3 y 4; la profundidad en superficies claras; el prisma en diagonal y el margen del pulgar en el cilindro; las pruebas pendientes del simulacro en el robot, las huellas de los pies y la fuerza con la báscula; y el informe.
+\Clic
+\end{Bloque}
+
+\begin{Bloque}{24}{Gracias}{Axel}
+\Texto
+Muchas gracias por su atención. El código, los registros y los resultados están en el repositorio, en la carpeta de manipulación. Quedamos atentos a sus preguntas.
+\end{Bloque}
+
+% ════════════════════════════════════════════════════════════════════════════
+% Preguntas probables
+% ════════════════════════════════════════════════════════════════════════════
+\newpage
+{\Large\bfseries Preguntas probables\par}
+\vspace{4pt}
+{\color{GrisUTEC}Respuestas cortas, con las cifras de la presentación. Entre corchetes, quién responde y la diapositiva a la que volver si hace falta.\par}
+\begin{enumerate}[leftmargin=18pt,itemsep=6pt,topsep=6pt]
+\item \textbf{¿Por qué no usaron \texttt{rt/arm\_sdk}, como pide el PDF?} [Miguel · 5] Porque con la marcha de Unitree el robot daba pasos: de 11 intentos, ninguno pasó del cuarto tramo de 34 y 8 acabaron en un paso, 2 de ellos antes de mover el brazo. El cambio a \texttt{rt/lowcmd} en el arnés lo autorizó el instructor el 15 de octubre; del resto de la sección 10 se mantiene todo.
+\item \textbf{¿Cómo saben que no hubo pasos si no marcaron las huellas?} [Miguel · 9 y 16] Las piernas siguen su postura por \texttt{rt/lowcmd}: no hay marcha que dé pasos. Además, el vigilante para la tirada si una junta de pierna se aparta más de 0.10 radianes de su postura; saltó una vez, en un toque de prueba. Marcar las huellas, como pide la sección 9, está pendiente.
+\item \textbf{¿Por qué el hombro tiene kp 280 si el tope es 150?} [Sergio · 5] Son las ganancias con las que se probó el arnés en el Hito 0; con kp 100, como dice el propio PDF, el brazo se queda unos 5 grados corto. Lo que protege al cuerpo sigue igual: movimientos de 8 segundos o más y 0.5 radianes por segundo como máximo, y la curva de pasos no da pasos a ninguna duración.
+\item \textbf{¿Qué pasa si el programa se cuelga a mitad de una tirada?} [Miguel · 7 y 15] Si la manipulación calla 2 segundos, el arnés congela los brazos; si el arnés para, la manipulación hace su salida segura; y si todo calla, a los 0.2 segundos los motores quedan sin par y el robot cae en la cuerda, que lleva el seguro.
+\item \textbf{¿Cómo midieron el error de la yema en el nivel 1?} [Axel · 18] Con la cinemática y las juntas medidas, respecto del centro de la cruz que detectó la cámara; la calibración tiene 1.7 milímetros de residuo. La medida con regla, que pide la sección 9, está pendiente.
+\item \textbf{¿Por qué falla tanto el prisma?} [Sergio · 13 y 21] Por la profundidad de su tapa naranja, que en el infrarrojo sale saturada: la cámara la ve a 14 milímetros de sus 40, o no la ve. Ahora la tapa se confirma por su color y por estar saturada en el infrarrojo; con la tirada que falló hoy ya sale, pero falta probarlo en el robot.
+\item \textbf{¿Si la cámara está calibrada, por qué dicen que los 2 grados están en los brazos?} [Sergio · 11] Con el modelo de Unitree, la mesa y el suelo salen a nivel; con la calibración, inclinados 2 grados, y eso no es creíble. Es el marco de la cinemática de los brazos el que está girado, por los ceros de las juntas o la flexión con su peso. La calibración lleva la cámara a ese marco, que es el que importa para que la mano llegue a donde la cámara ve el objeto.
+\item \textbf{¿Por qué todavía no hay una tirada con los cuatro objetos?} [Axel · 22] Cada objeto pidió su agarre y se ajustó por separado; la esfera es el último y ya funciona en el gemelo. El programa ya encadena objetos: en el gemelo, el nivel 2 sale 4 de 4. Es el siguiente paso en el robot.
+\item \textbf{¿Cuánto tarda por objeto?} [Axel · 19–21] A escala 1, una tirada con un objeto, de tomar los brazos a soltarlos, dura de 107 a 121 segundos; el objeto en sí, de planificar a volver a la observación, algo más de un minuto. Cada movimiento dura al menos 8 segundos, como pide la sección 10.
+\item \textbf{¿Qué es el gemelo y qué tanto se parece al robot?} [Sergio · 11 y 14] Es el montaje en MuJoCo: el modelo del H1-2, la mesa, las bandejas y los objetos medidos, con una cámara virtual. Superpuesto a la imagen real coincide a pocos píxeles. Sirve para comprobar cada plan antes de ejecutarlo y para probar la percepción y el supervisor sin el robot.
+\end{enumerate}
+
+\end{document}

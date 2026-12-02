@@ -1,0 +1,29 @@
+% Interpretación del reto (secciones 1 y 2 del enunciado) y por qué no es un brazo industrial con pinza.
+\begin{frame}[plain]
+\begin{Lienzo}
+\Cabecera{I · Interpretación del reto}{Qué pide el reto}
+\Cuerpo{36}{100}{410}{15}{%
+\Sub{Qué pide (sección 1)}\Esp{3}
+Convertir al H1-2 en una estación de clasificación: de pie ante una mesa, localizar con la D435i de la cabeza cuatro objetos puestos al azar, reconocerlos, cogerlos con las manos Inspire y dejar cada uno en su bandeja, \textbf{sin dar un solo paso}.\Esp{9}
+\Sub{Qué escribe el equipo}\Esp{3}
+No el equilibrio: la cadena que va de un píxel a un objeto en su bandeja (calibración, percepción, planificación, brazo, mano y supervisor).\Esp{9}
+\Sub{Objetivo general (sección 2)}\Esp{3}
+Agarre guiado por visión con calibración propia, fuerza limitada y supervisión de seguridad, hasta el nivel más alto posible y con registro medible.}
+\Recuadro{36}{410}{420}{94}
+\Acento{36}{410}{504}
+\Parrafo{52}{432}{396}{Calibri}{16}{19.5}{000000}{\textbf{Nuestra lectura:} medir antes de diseñar (cuerpo, cámara, mano y mesa); cada cambio, antes en el gemelo; y el cuerpo, quieto en el arnés.}
+% Columna derecha: dificultades, con lo medido.
+\Texto{486}{100}{Arial}{15}{000000}{\bfseries Por qué no es un brazo industrial (y lo que medimos)}
+\foreach \i/\y/\tit/\txt in {
+  1/114/{El cuerpo reacciona a los brazos}/{Con \texttt{rt/arm\_sdk} y la marcha de Unitree, 8 de 11 intentos acabaron en un paso; 2, antes de mover el brazo.},
+  2/179/{El brazo no llega a donde se le manda}/{Bajando a la mesa, la mano iba 8–19 mm por encima de la consigna; y baja a saltos de 4–6 mm.},
+  3/244/{Nadie sabe dónde está la cámara}/{Calibrada con el propio robot: a 13.9 mm y 2.25° de donde la pone el URDF.},
+  4/309/{La mano no siente la mesa como se espera}/{Al tocar, la fuerza del índice no sube: baja (de −12 a −121 gf).},
+  5/374/{La D435i y las superficies claras}/{Un hueco en la tapa del cubo blanco; la tapa naranja del prisma, a 14 mm de sus 40.},
+  6/439/{Cuatro objetos, cuatro agarres}/{Tres dedos para el cubo y el prisma, dos para el cilindro: no hay uno que valga para todos.}}{
+  \Numero{486}{\y}{30}{\i}
+  \Parrafo{528}{\y+13}{396}{Calibri}{17}{20}{000000}{\textbf{\tit}}
+  \Parrafo{528}{\y+33}{396}{Calibri}{14.5}{17.5}{4E4B4C}{\txt}
+}
+\end{Lienzo}
+\end{frame}

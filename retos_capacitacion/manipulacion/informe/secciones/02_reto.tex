@@ -1,0 +1,76 @@
+\section{Descripción del reto}
+\label{sec:reto}
+
+El H1-2 debe funcionar como una estación de clasificación: de pie delante de una mesa, localizar con la cámara RealSense D435i de la cabeza cuatro objetos diferentes colocados al azar en una zona de recogida, reconocerlos, cogerlos con las manos Inspire RH56DFTP y dejar cada uno en su bandeja, sin dar un solo paso. El equipo no escribe el equilibrio: escribe la cadena que va de un píxel a un objeto en su bandeja. No es un brazo industrial con pinza: el cuerpo reacciona a los brazos, el brazo no llega exactamente a donde se le manda, nadie sabe dónde está la cámara respecto del brazo, la mano tapa el objeto en los últimos centímetros, el robot no siente la mesa con el brazo y cada objeto pide su propio agarre.
+
+La estación (sección~4 del enunciado y Figura~\ref{fig:montaje}) es un tablero a 86~cm del suelo, con el borde cercano a una distancia $d$ del pecho que elige el equipo, una zona de recogida en el centro y cuatro bandejas, dos a cada lado. Los niveles son acumulativos (Tabla~\ref{tab:niveles}). La Tabla~\ref{tab:estacion} compara la estación del enunciado con la montada, que se fijó con el mapa de alcance del Hito~1 (pregunta 6.1.1).
+
+\begin{table}[!htbp]
+\centering
+\caption{Niveles del reto y qué pone a prueba cada uno (sección~4 del enunciado).}
+\label{tab:niveles}
+\renewcommand{\arraystretch}{1.2}
+{\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{1.3cm}|>{\raggedright\arraybackslash}p{5.4cm}|>{\raggedright\arraybackslash}p{6.7cm}|}
+\hline
+\textbf{Nivel} & \textbf{Tarea} & \textbf{Qué pone a prueba} \\ \hline
+1 & Tocar el centro de cuatro dianas con la yema del índice, detectar el contacto, retirarse y pasar a la siguiente & La calibración cámara--brazo y la cadena completa sin agarre: yema a $\le$2~cm del centro, contacto a $\le$300~gf y ningún paso \\ \hline
+2 & Coger los cuatro objetos, uno a uno, y dejar cada uno en su bandeja con la mano de su lado & Un agarre por objeto con un solo programa (con una tabla por objeto), agarre comprobado antes de levantar y suelta sin tumbar \\ \hline
+3 & Los cuatro a la vez, dos en el lado contrario a su bandeja; uno se mueve 5--10~cm durante el transporte & Las dos manos, el orden y la mano de cada objeto, y percepción repetida antes de cada agarre \\ \hline
+4 (mérito) & Un objeto no redondo sobre la cruz central, girado 90° & Orientación del agarre: centro a $\le$1.5~cm y giro a $\le$15° \\ \hline
+\end{tabular}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{La estación del enunciado y la montada, medida con wincha y con la cámara del robot.}
+\label{tab:estacion}
+\renewcommand{\arraystretch}{1.2}
+{\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.1cm}|>{\raggedright\arraybackslash}p{5.0cm}|>{\raggedright\arraybackslash}p{6.3cm}|}
+\hline
+ & \textbf{Enunciado} & \textbf{Montada} \\ \hline
+Mesa & Tablero blanco mate de 80$\times$50~cm a 86~cm & Carrito negro de 77.8$\times$48.8~cm entre los labios, a 85.5~cm, con un ArUco en cada esquina \\ \hline
+Distancia $d$ & 10--35~cm del pecho, elegida en el Hito~1 y fija toda la sesión & Borde cercano a 0.275~m de la pelvis: $d\approx14$~cm (0.29~m en el marco calibrado de los brazos) \\ \hline
+Zona de recogida & 40$\times$25~cm & 40$\times$16~cm (x 0.40--0.56~m, y $\pm$0.20~m del torso): lo que la cámara ve y la mano alcanza a la vez \\ \hline
+Bandejas & 12$\times$12~cm con borde de 2~cm, centros a 30~cm de la línea media & 12$\times$12~cm y 4~cm de alto, centros en (0.40 / 0.56, $\pm$0.28)~m: A azul y B roja a la izquierda, C blanca y D naranja a la derecha \\ \hline
+Objetos & Cuatro, de 30 a 300~g, de 3 a 8~cm de ancho, mates y de colores distintos & Los de la Tabla~\ref{tab:objetos}, pesados con la báscula \\ \hline
+\end{tabular}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Objetos del reto, su bandeja (asignada por color) y la mano que los lleva.}
+\label{tab:objetos}
+\renewcommand{\arraystretch}{1.2}
+{\footnotesize
+\begin{tabular}{|l|l|c|c|c|}
+\hline
+\textbf{Objeto} & \textbf{Color y medidas} & \textbf{Peso} & \textbf{Bandeja} & \textbf{Mano} \\ \hline
+Cubo & Blanco, 6~cm de lado & 60.5~g & D (naranja) & Derecha \\ \hline
+Cilindro & Azul, $\varnothing$5$\times$8~cm & 32.9~g & B (roja) & Izquierda \\ \hline
+Prisma & Naranja, 10$\times$4$\times$4~cm, tumbado o de pie & 47.8~g & A (azul) & Izquierda \\ \hline
+Esfera & Gris, $\varnothing$7~cm (PLA)$^{*}$ & 62.2~g & C (blanca) & Derecha \\ \hline
+\end{tabular}}
+
+\vspace{0.15cm}
+{\footnotesize $^{*}$ Hasta la noche del 17 de noviembre, una esfera gris de 6~cm y 41.4~g (sección~\ref{sec:esfera}).\par}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[b]{0.42\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig_montaje.pdf}
+        \caption{Montaje medido, visto desde arriba.}
+    \end{subfigure}\hspace{0.04\textwidth}
+    \begin{subfigure}[b]{0.37\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{tablero.jpg}
+        \caption{Tablero con las bandejas y los ArUco.}
+    \end{subfigure}
+    \caption{La estación montada. En (a), en el marco del torso: la zona de recogida (cian), las bandejas A--D y las cuatro cruces del nivel~1.}
+    \label{fig:montaje}
+\end{figure}
+
+\textbf{Criterio de éxito} (sección~9 del enunciado): un objeto cuenta como colocado si queda quieto dentro de su bandeja, sin intervención y sin que el robot haya dado un paso durante ese objeto. En el nivel~1, la yema a 2~cm o menos del centro de cada diana, con una fuerza de contacto de 300~gf o menos y sin pasos.

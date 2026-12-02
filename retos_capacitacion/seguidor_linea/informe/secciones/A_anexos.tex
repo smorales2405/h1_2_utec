@@ -1,0 +1,16 @@
+\section{Cómo repetir una tirada}
+\label{anx:reproducir}
+
+Cada tirada deja en \texttt{datos/tirada\_<fecha>\_<hora>\_nivel<N>\_escala<E>/} los fotogramas IR, \texttt{medidas.csv}, \texttt{ordenes.csv}, \texttt{lowstate.csv} y \texttt{resumen.json}. Para repetir una, desde \texttt{retos\_capacitacion/seguidor\_linea/}, con el robot en FSM 201 en el cuadro de salida y \texttt{camara.py} de \texttt{\textasciitilde/robotics40} parado:
+
+\begin{lstlisting}[style=bash]
+rsync -a --exclude datos/ --exclude __pycache__ --exclude config/geometria.yaml \
+    ./ unitree@192.168.0.143:~/utec/seguidor_linea/   # desplegar en el PC2
+./camara_servidor.sh                                  # terminal 1: camara como root
+./ejecutar.sh herramientas/calibrar_camara.py         # Hito 1: marcas a 1.00 y 4.00 m
+./seguidor_linea.sh --nivel 1 --simulacro             # Hito 3: sin ordenes de marcha
+./seguidor_linea.sh --nivel 1 --escala 0.5            # tirada: escribir SEGUIR
+python3 herramientas/metricas.py datos/tirada_<...>   # metricas de la seccion 9
+\end{lstlisting}
+
+Sin robot: \texttt{python3 -m pytest tests/} (107 pruebas), \texttt{herramientas/reproducir.py} (todo el lazo sobre un recorrido grabado) y \texttt{herramientas/simular.py} (simulador de los cuatro niveles). El orden de cada sesión está en \texttt{docs/PLAN.md} y lo medido en cada iteración, en \texttt{docs/RESULTADOS.md}.

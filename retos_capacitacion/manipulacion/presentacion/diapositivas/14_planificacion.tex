@@ -1,0 +1,25 @@
+% Planificación y gemelo: IK con colisiones, tramos guiados en recta y cada plan comprobado en MuJoCo.
+\begin{frame}[plain]
+\begin{Lienzo}
+\Cabecera{IV · Percepción y planificación}{Planificación: cada plan se prueba en el gemelo}
+\Foto{36}{82}{420}{236}{simulacion}
+\Pie{36}{336}{420}{El nivel 2 en el gemelo de MuJoCo, con las manos y los agarres actuales (13 nov, a ×2): 4 de 4 al primer intento.}
+\BotonVideo{36}{376}{simulacion.mp4}{Vídeo simulación}
+\CifraBarra[28]{50}{426}{120}{4 de 4}{nivel 2 simulado}
+\CifraBarra[28]{196}{426}{120}{7 de 8}{sitios del cilindro}
+\CifraBarra[28]{342}{426}{120}{23 de 24}{casos del prisma}
+\Recuadro{480}{82}{444}{423}
+\Acento{480}{82}{505}
+\Cuerpo{498}{104}{416}{13.5}{%
+\Sub{Del objeto al plan}\Esp{3}
+\Vin{Mano del lado de su bandeja; IK propia con la palma abajo dentro de una banda (≤ 35°).}
+\Vin{El giro de la mano frente al objeto, en escalones de 5, 10, 15 y 20°: gana el primero con plan.}
+\Vin{Ocho tramos por objeto: sobre, aproximar, agarrar, levantar, sobre la bandeja, bajar, retirar y observación.}\Esp{8}
+\Sub{Comprobado contra el modelo (sección 5)}\Esp{3}
+\Vin{Nada por debajo de 15 cm sobre la mesa salvo el descenso final.}
+\Vin{Holgura de 2 cm con la mesa, las bandejas, el cuerpo y el otro brazo; 5 mm al agarrar.}
+\Vin{Si un tramo no pasa, ese plan no se ejecuta: se prueba otro agarre u otro objeto.}\Esp{8}
+\Sub{En el robot}\Esp{3}
+\Vin{Las rectas finas (agarrar, levantar, bajar, retirar) van guiadas con la mano medida, a 1–3 cm/s, a menos de 2.5 mm de su recta.}}
+\end{Lienzo}
+\end{frame}

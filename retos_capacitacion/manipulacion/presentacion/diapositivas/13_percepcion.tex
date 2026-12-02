@@ -1,0 +1,28 @@
+% Percepción: objetos en el marco del torso a partir de la profundidad y el color de la D435i.
+\begin{frame}[plain]
+\begin{Lienzo}
+\Cabecera{IV · Percepción y planificación}{Percepción: del píxel al objeto en el torso}
+\foreach \x/\f/\t in {36/per_esfera_cubo.png/{Cubo (1.0) y esfera (0.92), con su confianza.},
+                     336/per_cilindro.png/{Cilindro (0.88) en la zona de recogida (verde).},
+                     636/per_prisma.png/{Prisma (1.0), reconocido por su tapa en color.}}{
+  \Doc{\x}{82}{288}{130}{\f}
+  \Pie{\x}{230}{288}{\t}
+}
+\Cuerpo{36}{284}{420}{13.5}{%
+\Sub{Cómo (\texttt{manip/percepcion.py})}\Esp{3}
+\Vin{Solo la profundidad sobre la zona de recogida (5 cm más), llevada al torso con la calibración.}
+\Vin{La mesa se reajusta en cada escena: si el cuerpo se balancea, la mesa «se mueve».}
+\Vin{Fuera el propio brazo (con las juntas medidas) y lo que no llega a 12 mm.}
+\Vin{Manchas vistas desde arriba; la clase, por color y tamaño; la pose, según la forma.}
+\Vin{Cinco fotogramas por observación: el yaw del cubo quieto, de −12…+21° a −3.2…−3.8°.}}
+\CifraBarra[26]{494}{284}{124}{192 de 192}{reconocidos}
+\CifraBarra[26]{646}{284}{124}{≤ 5 mm}{frente a la wincha}
+\CifraBarra[26]{798}{284}{126}{\textasciitilde190 ms}{por observación}
+\Recuadro{480}{362}{444}{143}
+\Acento{480}{362}{505}
+\Cuerpo{498}{384}{416}{13.5}{%
+\Sub{La D435i con superficies claras}\Esp{3}
+\Vin{Un hueco en la tapa del cubo blanco; la tapa naranja del prisma, a 14 mm de sus 40 o nada: la tapa en color (y saturada en el IR) confirma la clase.}
+\Vin{La profundidad se paró sin avisar («0 objetos» con el cilindro a la vista): solo cuentan los fotogramas nuevos.}}
+\end{Lienzo}
+\end{frame}

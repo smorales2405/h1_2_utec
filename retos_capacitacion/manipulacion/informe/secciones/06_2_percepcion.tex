@@ -1,0 +1,71 @@
+\subsection{Percepción de los objetos (6.2)}
+\label{sec:percepcion}
+
+\begin{Pregunta}{6.2.1}
+¿Color, profundidad o las dos?
+\end{Pregunta}
+
+La \textbf{profundidad} separa los objetos de la mesa sin depender de la luz: la nube de la zona de recogida se lleva al marco del torso con la calibración, la altura de cada punto se mide sobre el plano de la mesa, y lo que sobresale más de 12~mm se agrupa en manchas vistas desde arriba (las pequeñas son reflejos del tablero). El \textbf{color} dice qué es cada mancha y dónde está la tapa de los objetos claros (\texttt{manip/percepcion.py}).
+
+\begin{Respuesta}
+\textbf{Las dos}: la profundidad para encontrar y medir los objetos sobre el plano de la mesa, y el color para reconocerlos y para situar las tapas claras que la profundidad mide mal.
+\end{Respuesta}
+
+\begin{Pregunta}{6.2.2}
+¿Con qué se reconoce cada objeto: color, tamaño, altura sobre la mesa, forma de la nube? ¿Qué pasa si dos se parecen?
+\end{Pregunta}
+
+Los puntos de cada mancha se proyectan a la imagen de color y se cuenta qué fracción cae en el rango HSV de cada clase, medido con la cámara del robot; después se compara la planta y la altura con las del objeto. Por color solo, una bola roja salía ``prisma''. El cubo blanco y la esfera gris, de tamaño parecido, no se separan por la forma de la nube, sino por el tono (la esfera, 0.94 de su color y 0 del del cubo en 50 de 50 fotogramas); la esfera de 7~cm sale con 0.94. El prisma tumbado y el de pie son dos entradas de la tabla separadas por la altura (de pie, $\ge$8~cm; se mide a 98--110~mm), y los dos salen con 1.0. Cada objeto tiene el color de una bandeja, pero la percepción no mira dentro de las bandejas, que conoce por el montaje.
+
+\begin{Respuesta}
+Por \textbf{color y tamaño} (planta y alto sobre la mesa). El cubo y la esfera se separan por el tono, el prisma tumbado y el de pie por la altura. \textbf{192 de 192} reconocidos en las grabaciones con los cuatro objetos, y los 40 colocados se vieron con confianza de \textbf{0.70 a 1.0} (Figura~\ref{fig:percepcion}).
+\end{Respuesta}
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[b]{0.27\textwidth}\centering\includegraphics[width=\textwidth]{per_esfera_cubo.png}\caption{Cubo (1.0) y esfera de 6~cm (0.92).}\end{subfigure}\hspace{0.02\textwidth}
+    \begin{subfigure}[b]{0.27\textwidth}\centering\includegraphics[width=\textwidth]{per_cilindro.png}\caption{Cilindro (0.88).}\end{subfigure}\hspace{0.02\textwidth}
+    \begin{subfigure}[b]{0.27\textwidth}\centering\includegraphics[width=\textwidth]{per_prisma.png}\caption{Prisma por su tapa (1.0).}\end{subfigure}
+    \caption{Percepción sobre capturas de la cámara del robot: cada objeto con su confianza.}
+    \label{fig:percepcion}
+\end{figure}
+
+\begin{Pregunta}{6.2.3}
+¿Cómo se estiman el centro y la orientación en planta si la cámara solo ve una o dos caras? Comparar el centroide de la nube con el ajuste de un círculo o un rectángulo, contra la regla.
+\end{Pregunta}
+
+La \textbf{esfera}, ajustando una esfera de radio conocido apoyada en la mesa; el \textbf{cilindro}, por el centro de su cara de arriba; y las \textbf{cajas}, por el rectángulo mínimo de su cara de arriba, que da también el yaw. El centroide de la nube se descartó: los bordes de la profundidad añaden $\sim$2~cm por lado. La tapa del cubo blanco sale con un hueco (su centro caía 10--25~mm fuera) y la del prisma naranja, a 14~mm de sus 40, partida o sin salir: la tapa se busca en el color (o saturada en el infrarrojo) y su rectángulo da el centro y el yaw, y un trozo sin clase dentro de la planta de un objeto reconocido se descarta. Con un fotograma, el yaw del cubo quieto iba de $-12$ a +21°; con la mediana de cinco, de $-3.2$ a $-3.8$°.
+
+\begin{Respuesta}
+Por la forma: esfera de radio conocido, centro de la tapa del cilindro y rectángulo de la tapa de las cajas (con la tapa en color si es clara). Contra la wincha, \textbf{$\le$5~mm}; la esfera sobre una cruz, a 4.2~mm. El yaw de las cajas, estable a $<$1° con cinco fotogramas.
+\end{Respuesta}
+
+\begin{Pregunta}{6.2.4}
+¿Cómo se distingue un objeto del brazo, de la mano o de la sombra del brazo sobre la mesa?
+\end{Pregunta}
+
+La FK con las juntas medidas da el esqueleto de los brazos y las manos, y los puntos de la nube dentro de cilindros alrededor de cada eslabón se quitan antes de agrupar. Además, se observa con los brazos fuera de la zona (6.3.3).
+
+\begin{Respuesta}
+Los puntos dentro del \textbf{esqueleto del robot} (FK con las juntas medidas) se quitan; la sombra no sobresale de la mesa (queda bajo los 12~mm); y se observa con los brazos fuera de la zona.
+\end{Respuesta}
+
+\begin{Pregunta}{6.2.5}
+Cuando la mano se acerca, el objeto queda tapado. ¿Se mide antes del descenso y se confía en la calibración, o se sigue algo visible durante el descenso? ¿A qué distancia se pierde?
+\end{Pregunta}
+
+El objeto se observa con los brazos fuera de la vista y la mano baja por rectas guiadas con su postura medida (6.3.4); el evento CERRAR registra dónde quedó respecto del plan. Sobre el objeto, la cámara de la cabeza ve el dorso y la muñeca y el objeto queda tapado del todo: el agarre se comprueba con los dedos (6.4.3) y la observación siguiente muestra si el objeto sigue en la mesa.
+
+\begin{Respuesta}
+Se mide \textbf{antes del descenso} y se confía en la calibración: en los 40 colocados, la mano llegó a \textbf{0.8--8.6~mm} del plan, y a $\le$4.9~mm desde que el brazo se sujeta mientras la mano cierra. Sobre el objeto, la mano lo tapa por completo.
+\end{Respuesta}
+
+\begin{Pregunta}{6.2.6}
+¿Cómo se detecta que un objeto se ha movido desde la última medida (nivel 3)? ¿Cuánto tarda la percepción por fotograma en el PC2?
+\end{Pregunta}
+
+El supervisor vuelve a OBSERVAR antes de cada objeto, y cada clase aparece una sola vez en la escena: se compara con la anterior. En las 121 observaciones de cinco fotogramas de las tiradas, la percepción tardó 222~ms de mediana en el PC2 (máximo 308~ms).
+
+\begin{Respuesta}
+Con una \textbf{observación nueva antes de cada objeto}: movido si su centro cambia más de 2~cm o gira más de 10°. En el PC2, \textbf{$\sim$45~ms por fotograma} y 222~ms por observación de cinco.
+\end{Respuesta}

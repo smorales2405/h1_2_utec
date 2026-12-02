@@ -1,0 +1,29 @@
+% Registro de tiradas: abre los resultados.
+\begin{frame}[plain]
+\begin{Lienzo}
+\Cabecera{V · Resultados}{101 tiradas en el robot}
+\Figura{36}{82}{420}{250}{fig_tiradas}
+\Pie{36}{350}{420}{Tiradas por día (hora de Lima). Rayadas: paradas por la comprobación del montaje antes de mover un brazo.}
+\Tabla{480}{82}{p{120bp}p{52bp}p{78bp}p{72bp}p{66bp}p{56bp}}{%
+\FCab
+\CabI{120}{38}{13}{Tipo} & \Cab{52}{38}{13}{Total} & \Cab{78}{38}{13}{Comple\-tadas} & \Cab{72}{38}{13}{Montaje movido} & \Cab{66}{38}{13}{Salida segura} & \Cab{56}{38}{13}{Sin resumen}\\\hline
+\FGris
+\CelNI{120}{28}{13}{Nivel 1} & \Cel{52}{28}{13}{19} & \Cel{78}{28}{13}{16} & \Cel{72}{28}{13}{2} & \Cel{66}{28}{13}{1*} & \Cel{56}{28}{13}{0}\\\hline
+\FBlanca
+\CelNI{120}{28}{13}{Toque de prueba} & \Cel{52}{28}{13}{24} & \Cel{78}{28}{13}{16} & \Cel{72}{28}{13}{5} & \Cel{66}{28}{13}{1} & \Cel{56}{28}{13}{2}\\\hline
+\FGris
+\CelNI{120}{28}{13}{Nivel 2} & \Cel{52}{28}{13}{58} & \Cel{78}{28}{13}{27} & \Cel{72}{28}{13}{25} & \Cel{66}{28}{13}{3} & \Cel{56}{28}{13}{3}\\\hline
+\FCian
+\CelNI{120}{28}{13}{Total} & \CelN{52}{28}{13}{101} & \CelN{78}{28}{13}{59} & \CelN{72}{28}{13}{32} & \CelN{66}{28}{13}{5} & \CelN{56}{28}{13}{5}\\\hline
+}
+\Nota{480}{256}{444}{*Sin mover nada: \texttt{arnes.py} estaba colgando. «Sin resumen»: el programa se cortó antes de cerrar el registro; una de ellas, la salida segura por la pierna.}
+\Recuadro{480}{300}{444}{86}
+\Acento{480}{300}{386}
+\Parrafo{496}{321}{420}{Calibri}{14.5}{17.5}{000000}{\textbf{Toque de prueba} (\texttt{--medir-mesa}): antes del nivel 2, cada mano baja en un punto libre hasta notar la mesa con la fuerza, y corrige su altura.}
+\CifraBarra[26]{50}{404}{180}{45 sesiones}{de arnés}
+\CifraBarra[26]{250}{404}{190}{87 grabaciones}{de la cámara (datos)}
+\CifraBarra[26]{494}{404}{190}{21 registros}{de las manos}
+\CifraBarra[26]{714}{404}{210}{3 caracterizaciones}{calibración, pasos y vibración}
+\Nota{36}{486}{888}{Hasta las 13:55 del 13 nov. Cada carpeta \texttt{datos/tirada\_<fecha>\_<hora>\_<tipo>/} lleva el reloj del robot (13 h por delante de Lima) y guarda \texttt{lowstate} a 50 Hz, \texttt{manos.csv}, eventos, imágenes y \texttt{resumen.json}.}
+\end{Lienzo}
+\end{frame}

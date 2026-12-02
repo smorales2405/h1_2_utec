@@ -1,0 +1,23 @@
+% Esquema lateral de la cámara con lo medido (unidades en m; 2.55 cm por m).
+\begin{tikzpicture}[x=2.55cm, y=2.55cm]
+  \fill[CianUTEC, opacity=0.25] (0,1.66) -- (0.10,0) -- (4.07,0) -- cycle;
+  \draw[GrisUTEC, line width=1.2pt] (-0.75,0) -- (4.4,0);
+  % robot esquemático
+  \draw[GrisUTEC, line width=4pt, line cap=round] (-0.14,0.04) -- (-0.10,0.92) (-0.04,0.04) -- (-0.04,0.92);
+  \draw[GrisUTEC, line width=7pt, line cap=round] (-0.08,0.98) -- (-0.08,1.50);
+  \fill[GrisUTEC] (-0.08,1.62) circle (4.5pt);
+  \fill[black] (0,1.66) circle (2pt);
+  \draw[black, line width=0.7pt] (0,1.66) -- (0.10,0);
+  \draw[black, line width=0.7pt] (0,1.66) -- (4.07,0);
+  \draw[black, dashed, line width=0.7pt] (0,1.66) -- (1.20,0);
+  \draw[GrisUTEC, line width=0.5pt] (0,1.66) -- (0.9,1.66);
+  \draw[black, line width=0.6pt] (0.55,1.66) arc[start angle=0, end angle=-54.1, radius=0.55];
+  \node[rotulo, text=black, anchor=west] at (0.58,1.47) {54.1°};
+  \draw[{Stealth[length=4pt]}-{Stealth[length=4pt]}, line width=0.6pt] (-0.5,0) -- (-0.5,1.66);
+  \node[rotulo, text=black, anchor=east] at (-0.55,0.83) {1.66 m};
+  \node[rotulo, text=black, anchor=north] at (0.10,-0.04) {0.10 m};
+  \node[rotulo, text=black, anchor=north] at (1.20,-0.04) {1.20 m};
+  \node[rotulo, text=black, anchor=north] at (4.07,-0.04) {4.07 m};
+  \node[rotulo, text=black] at (2.05,0.36) {suelo visible en el IR};
+  \node[rotulo, text=black, anchor=south west] at (1.0,1.66) {eje óptico a 54.1° bajo la horizontal (línea discontinua)};
+\end{tikzpicture}

@@ -1,0 +1,40 @@
+% Plan de trabajo según los hitos de la sección 8 (más el Hito 0 del arnés), con lo que se hizo y cuándo.
+\begin{frame}[plain]
+\begin{Lienzo}
+\Cabecera{III · Plan de trabajo (sección 8)}{Plan por hitos: lo exigido y lo hecho}
+\Tabla{36}{80}{p{150bp}p{232bp}p{410bp}p{96bp}}{%
+\FCab
+\CabI{150}{25}{13.5}{Fase (sección 8)} & \CabI{232}{25}{13.5}{Entregable exigido} & \CabI{410}{25}{13.5}{Lo que hicimos} & \CabI{96}{25}{13.5}{Cuándo}\\\hline
+\FCian
+\CelNI{150}{40}{13}{Hito 0 · De pie en el arnés (nuestro)} & \CelI{232}{40}{13}{El cuerpo quieto sin la marcha de Unitree} & \CelI{410}{40}{13}{\texttt{arnes.py}: colgado → apoyo → de pie con la cuerda floja; estabilizador con integral y nivelado} & \CelI{96}{40}{13}{15–17 oct}\\\hline
+\FGris
+\CelNI{150}{40}{13}{Hito 1 · Espacio de trabajo} & \CelI{232}{40}{13}{Mapa de alcance, d justificada y mesa fijada} & \CelI{410}{40}{13}{Mapa con IK y vista del color; d ≈ 14 cm; bandejas a ±28 cm; \texttt{marcar\_montaje.py}} & \CelI{96}{40}{13}{15–17 oct}\\\hline
+\FBlanca
+\CelNI{150}{40}{13}{Hito 2 · Calibración y caracterización} & \CelI{232}{40}{13}{Cámara–torso con residuo, curva de pasos y tabla por objeto} & \CelI{410}{40}{13}{32 poses, 1.57 px / 1.7 mm; curva de 8 a 30 s sin pasos; agarre y fuerza por objeto} & \CelI{96}{40}{13}{17 oct; 10–13 nov}\\\hline
+\FGris
+\CelNI{150}{40}{13}{Percepción y planificación sin robot} & \CelI{232}{40}{13}{Objetos reconocidos, error contra la regla, trayectorias sin colisión} & \CelI{410}{40}{13}{192 de 192 reconocidos; ≤ 5 mm frente a la wincha; cada plan, comprobado en el gemelo} & \CelI{96}{40}{13}{17 oct}\\\hline
+\FBlanca
+\CelNI{150}{40}{13}{Hito 3 · Simulacro} & \CelI{232}{40}{13}{Mano en el aire; observación y vuelta; salida segura} & \CelI{410}{40}{13}{Simulacro completo en el gemelo; en el robot, manos en el aire y observación y vuelta sin pasos} & \CelI{96}{40}{13}{29 oct; 10 nov}\\\hline
+\FGris
+\CelNI{150}{40}{13}{Pruebas por niveles} & \CelI{232}{40}{13}{Primero a escala 2; cada fallo, analizado} & \CelI{410}{40}{13}{Nivel 1: las 4 cruces. Nivel 2: cubo, cilindro y prisma por separado; la esfera, pendiente} & \CelI{96}{40}{13}{10–13 nov}\\\hline
+\FBlanca
+\CelNI{150}{40}{13}{Métricas y cierre} & \CelI{232}{40}{13}{Métricas de la sección 9; informe} & \CelI{410}{40}{13}{Métricas de cada tirada desde su registro; informe 6.1–6.4 en preparación} & \CelI{96}{40}{13}{nov}\\\hline
+}
+% Línea de tiempo (octubre y noviembre, con el eje cortado)
+\draw[line width=2bp,GrisUTEC] (52,452) -- (420,452);
+\draw[line width=2bp,GrisUTEC] (470,452) -- (912,452);
+\draw[line width=1.2bp,GrisUTEC] (437,445) -- (445,459) (447,445) -- (455,459);
+\Texto{52}{506}{Calibri}{12}{4E4B4C}{\bfseries octubre}
+\Texto{470}{506}{Calibri}{12}{4E4B4C}{\bfseries noviembre}
+\foreach \x/\fecha/\txt/\arriba in {84/9 oct/{Enunciado}/1, 170/15 oct/{De pie en el arnés}/0,
+   236/17 oct/{Calibración}/1, 380/29 oct/{Simulación}/0, 520/10 nov/{Observación y pasos}/1,
+   650/11 nov/{Nivel 1: 4 de 4}/0, 770/12 nov/{Cubo colocado}/1, 880/13 nov/{Cilindro y prisma}/0}{
+  \fill[CianUTEC,draw=black,line width=0.6bp] (\x,452) circle (5bp);
+  \ifnum\arriba=1
+    \node[anchor=south,inner sep=0pt,font=\FuenteCalibri\fontsize{12bp}{13bp}\selectfont,align=center] at (\x,440) {\textbf{\fecha}\\\txt};
+  \else
+    \node[anchor=north,inner sep=0pt,font=\FuenteCalibri\fontsize{12bp}{13bp}\selectfont,align=center] at (\x,464) {\textbf{\fecha}\\\txt};
+  \fi
+}
+\end{Lienzo}
+\end{frame}

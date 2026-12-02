@@ -1,0 +1,82 @@
+\section{Arquitectura}
+\label{sec:arquitectura}
+
+\subsection{El cuerpo: de pie en el arnés por \texttt{rt/lowcmd}}
+\label{sec:arnes}
+
+El enunciado prevé el robot en FSM 201, con la política de marcha de Unitree equilibrándolo, y los brazos por \texttt{rt/arm\_sdk}. Antes de diseñar nada se midió qué hace el cuerpo con ese esquema: de pie en FSM 201, sin mesa, con una secuencia de 34 tramos de brazo (\texttt{comparar\_ganancias.py}), \textbf{ninguno de 11 intentos pasó del tramo~4}. El vigilante paró 8 por un paso (una rodilla 6--9° fuera de su postura) y 3 por la FSM sin leer; en 2, el paso llegó durante la rampa de peso, antes de mover el brazo. La marcha compensa el centro de masas de los brazos dando pasos.
+
+Con la autorización del instructor (15 de octubre), el cuerpo pasó a controlarse por \texttt{rt/lowcmd}: las 27 juntas a 500~Hz con \texttt{herramientas/arnes.py}, con el robot de pie dentro de un arnés colgado de un pórtico con polipasto (Figura~\ref{fig:arnes}). Las piernas siguen su postura con un par de sostén calculado con el modelo dinámico (Pinocchio, con la IMU); un estabilizador lleva el par de los tobillos con la inclinación y la velocidad angular de la IMU ($k_p$ 300, $k_d$ 15 y una integral de 30~N\,m/(rad\,s)); y la cuerda queda floja, como seguro. Con este esquema las piernas no andan: \textbf{ninguna tirada tuvo pasos}. Se mantuvieron las demás condiciones de la sección~10 (duración y velocidad de los movimientos, fuerza de la mano, salida segura).
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[b]{0.2\textwidth}\centering\includegraphics[width=\textwidth]{arnes_lado.jpg}\caption{De pie ante la mesa.}\end{subfigure}\hspace{0.04\textwidth}
+    \begin{subfigure}[b]{0.2\textwidth}\centering\includegraphics[width=\textwidth]{arnes_colgado.jpg}\caption{Sujeción al gancho.}\end{subfigure}
+    \caption{El H1-2 en el arnés: pórtico con polipasto y la cuerda floja como seguro.}
+    \label{fig:arnes}
+\end{figure}
+
+\subsection{Los siete bloques y el despliegue}
+
+El sistema está separado en los siete bloques de la sección~5 del enunciado (Figura~\ref{fig:arquitectura} y Tabla~\ref{tab:bloques}), con las interfaces declaradas por escrito antes de programar (\texttt{docs/PLAN.md}, \texttt{manip/mensajes.py}). La percepción entrega los objetos en el marco del torso; la planificación elige la mano, el agarre y los puntos de paso, comprobados en el gemelo; y el supervisor, con su vigilante, ejecuta el plan con el bloque del brazo, que manda las consignas a 500~Hz a través de \texttt{arnes.py}, y con el de la mano, que habla con las manos por Modbus TCP. Ningún bloque lleva una transformación escrita en el código, y la percepción no sabe si la imagen viene de la cámara o de una grabación.
+
+\begin{figure}[!htbp]
+    \centering
+    \Diapositiva{6}{36}{86}{924}{232}
+    \caption{Bloques del sistema y flujo de datos: píxel $\rightarrow$ objeto $\rightarrow$ plan $\rightarrow$ trayectoria $\rightarrow$ brazo y mano.}
+    \label{fig:arquitectura}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Bloques del enunciado: requisito y cómo se cumple.}
+\label{tab:bloques}
+\renewcommand{\arraystretch}{1.15}
+{\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.0cm}|>{\raggedright\arraybackslash}p{4.4cm}|>{\raggedright\arraybackslash}p{7.0cm}|}
+\hline
+\textbf{Bloque} & \textbf{Requisito (sección 5)} & \textbf{Cómo se cumple} \\ \hline
+Calibración & Cámara--torso con su error residual; fichero con fecha & \texttt{config/\allowbreak calibracion\_20261017\_1944.yaml}: 32 poses, 1.57~px / 1.7~mm de residuo (6.1.3) \\ \hline
+Percepción & Objetos en el torso con identidad, posición, orientación, confianza y tiempo; igual sobre datos grabados & La fuente (ZMQ o grabación) se elige fuera del bloque; pruebas sintéticas y sobre grabaciones reales (6.2) \\ \hline
+Planificación & Mano, agarre, puntos de paso y suelta en articulares; comprobada contra el modelo & IK propia con bandas de orientación; cada tramo comprobado en el gemelo, con lo no reconocido como obstáculo: nada bajo 15~cm salvo el descenso final, holgura de 2~cm (5~mm al agarrar) \\ \hline
+Brazo & Trayectoria articular a frecuencia fija, con rampas & Mínima sacudida, $\ge$8~s por tramo y $\le$0.5~rad/s, a 500~Hz por \texttt{arnes.py}; rectas guiadas con la postura medida \\ \hline
+Mano & FORCE\_SET escrito antes de cerrar & FORCE\_SET por objeto, compensado con la base y el residuo de cada dedo, tope de 800~gf; escape por los dedos y por la caída de fuerza; corte a 1200~gf en 3 lecturas \\ \hline
+Supervisor & Máquina de estados explícita; único que cambia el peso y da un objeto por terminado & 16 estados con nombre (Figura~\ref{fig:supervisor}); antes de coger nada comprueba que cada objeto se ve y tiene plan; el vigilante comprueba la sección~10 en cada ciclo \\ \hline
+Registro & CSV a $\ge$50~Hz, imágenes de cada agarre y resumen JSON & \texttt{lowstate.csv} a 50~Hz, \texttt{manos.csv}, \texttt{eventos.csv}, imágenes de cada observación y agarre, y \texttt{resumen.json} \\ \hline
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \Diapositiva[0.5\textwidth]{15}{36}{84}{600}{350}
+    \caption{Máquina de estados del supervisor. Desde cualquier estado, el vigilante lleva a SALIDA\_SEGURA ante las condiciones de la sección~10 (Tabla~\ref{tab:seguridad}).}
+    \label{fig:supervisor}
+\end{figure}
+
+\textbf{Salida segura.} Amplía la del enunciado: congelar el brazo, abrir la mano, subir a la altura segura, ir a la pose de observación, de ahí al reposo con los brazos a 0, y solo entonces devolver el control (pregunta 6.3.7).
+
+\textbf{Despliegue.} Todo el lazo corre en el PC2 del robot, en tres procesos. La cámara solo se abre como root y el DDS de Unitree no arranca bajo \texttt{sudo}: \texttt{camara\_servidor.py} corre como root y pasa cada fotograma por ZMQ local a \texttt{manipulacion.py}, que corre como \texttt{unitree}. \texttt{arnes.py} sostiene el cuerpo y le presta los brazos por un puerto local: si \texttt{manipulacion.py} calla 2~s, congela los brazos, y si \texttt{arnes.py} para, \texttt{manipulacion.py} hace su salida segura. El portátil y el PC de simulación no están en el lazo.
+
+\subsection{Archivos del código}
+
+Todo está en \texttt{retos\_capacitacion/\allowbreak manipulacion/} (Tabla~\ref{tab:archivos}) y se copia con \texttt{desplegar.sh} a \texttt{\textasciitilde/utec/manipulacion/} del PC2; de \texttt{\textasciitilde/robotics40} solo se leyeron sus patrones, sin modificarlos.
+
+\begin{table}[!htbp]
+\centering
+\caption{Archivos del reto de manipulación.}
+\label{tab:archivos}
+\renewcommand{\arraystretch}{1.08}
+{\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{6.4cm}|>{\raggedright\arraybackslash}p{7.0cm}|}
+\hline
+\textbf{Archivo} & \textbf{Descripción} \\ \hline
+\texttt{camara\_servidor.py}, \texttt{manipulacion.py} (y \texttt{.sh}) & Cámara como root; programa principal (niveles, \texttt{-{}-arnes}, \texttt{-{}-sim}) \\ \hline
+\texttt{manip/}: \texttt{fuentes}, \texttt{calibracion}, \texttt{montaje}, \texttt{percepcion} & Imagen en vivo o grabada; cámara--torso; mesa y bandejas; objetos \\ \hline
+\texttt{manip/}: \texttt{cinematica}, \texttt{dinamica}, \texttt{planificacion} & IK con Pinocchio; gravedad; planes comprobados en el gemelo \\ \hline
+\texttt{manip/}: \texttt{cuerpo}, \texttt{brazo\_arnes}, \texttt{guia}, \texttt{mano} & \texttt{rt/lowcmd}; brazos; rectas guiadas; manos por Modbus TCP \\ \hline
+\texttt{manip/}: \texttt{supervisor}, \texttt{vigilante}, \texttt{giro}, \texttt{registro} & Estados; salida segura; giro sin deriva; registro de la tirada \\ \hline
+\texttt{sim/} & Gemelo en MuJoCo con cámara virtual, robot y manos simulados \\ \hline
+\texttt{herramientas/} & \texttt{arnes.py} (Hito~0), calibración, montaje, curva de pasos, manos, toque, percepción y vídeo del gemelo \\ \hline
+\texttt{config/}, \texttt{tests/} & Límites, tabla por objeto, montaje, manos y calibración; 140 pruebas (\texttt{pytest}) \\ \hline
+\end{tabular}}
+\end{table}

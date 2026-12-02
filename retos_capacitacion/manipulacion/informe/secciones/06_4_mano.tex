@@ -1,0 +1,88 @@
+\subsection{Mano, contacto y suelta (6.4)}
+\label{sec:mano}
+
+\begin{Pregunta}{6.4.1}
+¿Qué agarre para cada objeto, con la muñeca que hay: lateral, desde arriba o pinza de pulgar e índice? ¿Cómo se coge una esfera que rueda al primer contacto? Medir el margen: cuántos centímetros de error de posición tolera cada preforma.
+\end{Pregunta}
+
+Todos los agarres son \textbf{desde arriba} (de lado no hay IK, 6.1.1). Cada objeto tiene en \texttt{config/objetos.yaml} su preforma, su punto de agarre, su FORCE\_SET y, si hace falta, la velocidad de cada dedo y la altura de suelta (Tabla~\ref{tab:agarres}). Se llegó a ellos analizando cada fallo con su registro y su vídeo (sección~\ref{sec:resultados}):
+
+\begin{itemize}
+    \item \textbf{Cubo, tres dedos.} Con la pinza a 1.6~cm de su centro se escapó; por debajo del centro de masas volcaba, y con la línea pulgar--índice 7~mm al lado giró $\sim$40°. Queda a 5.8~cm, con esa línea 11.5~mm sobre el centro de masas, y se suelta a 7.5~cm (a 10 caía de canto).
+    \item \textbf{Cilindro, pinza de índice y pulgar.} Colgado de la pinza gira hasta tener el centro de masas debajo: con la pinza $\sim$1~cm fuera de su eje giraba 22--28° y caía; corrida 6.4~mm, $\sim$3°. El índice cierra más despacio, para que el pulgar llegue antes a su tope.
+    \item \textbf{Prisma tumbado, tres dedos}: sus 4~cm llevan el pulgar a su tope, y el índice y el medio lo aprietan contra él; el reparto entre ellos no es estable.
+    \item \textbf{Prisma de pie, pulgar e índice} en sus caras planas, 23~mm sobre su centro de masas. Vuelca con $\sim$13~gf a 7~cm de alto: los dos dedos cierran a la vez.
+    \item \textbf{Esfera de 7~cm, cuatro dedos.} Con tres dedos, el pulgar se opone al índice y no al centro de la V que forma con el medio, y la empuja hacia el lado del medio, donde no hay dedo: la de 6~cm se colocó así 6 veces, pero se escapaba, y la de 7~cm rodaba en la mano. El \textbf{anular} la toca bajo el ecuador y le cierra ese lado; con 200~gf hace de tope sin empujarla.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\caption{Agarre final de cada objeto. FORCE\_SET nominal en gf (anular / medio / índice / pulgar).}
+\label{tab:agarres}
+\renewcommand{\arraystretch}{1.1}
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{1.5cm}|>{\raggedright\arraybackslash}p{2.2cm}|c|c|>{\raggedright\arraybackslash}p{4.9cm}|}
+\hline
+\textbf{Objeto} & \textbf{Preforma} & \textbf{FORCE\_SET} & \textbf{Altura} & \textbf{Margen de posición medido} \\ \hline
+Cubo & Tres dedos & -- / 300 / 300 / 450 & 5.8~cm & Colocado con la mano a $\le$8.6~mm del plan; con la pinza a 1.6~cm del centro de masas, se escapó \\ \hline
+Cilindro & Índice y pulgar & -- / -- / 300 / 450 & 7.2~cm & Colocado a $\le$7.9~mm; con la pinza $\sim$1~cm fuera del eje, gira y cae \\ \hline
+Prisma tumbado & Tres dedos, pulgar de tope & -- / 400 / 400 / 400 & 4.2~cm & Colocado a $\le$6.2~mm; 10~cm en un hueco de 12: $\pm$6~mm en la bandeja \\ \hline
+Prisma de pie & Pulgar e índice & -- / -- / 300 / 450 & 9.0~cm & Cogido a 2.4--5.7~mm; con el pulgar a 14--17~mm del centro de la cara (la arista, a 20), el índice lo volcaba \\ \hline
+Esfera de 7~cm & Cuatro dedos, anular de tope & 200 / 300 / 300 / 450 & 4.3~cm & Colocada a 0.9~mm; la de 6~cm, con la mano corrida 9~mm al cerrar, se salió de la pinza \\ \hline
+\end{tabular}}
+\end{table}
+
+\begin{Respuesta}
+Desde arriba: \textbf{tres dedos} para el cubo y el prisma tumbado (con el pulgar de tope), \textbf{pinza de índice y pulgar} para el cilindro y el prisma de pie, y \textbf{cuatro dedos} para la esfera de 7~cm, con el anular de tope bajo el ecuador. Las preformas toleran \textbf{unos milímetros}: los colocados, con la mano a $\le$8.6~mm del plan; a 1~cm del eje del cilindro o a 1.6~cm del centro de masas del cubo, se escaparon.
+\end{Respuesta}
+
+\begin{Pregunta}{6.4.2}
+¿Qué FORCE\_SET sujeta cada objeto sin aplastarlo ni dejarlo resbalar, y cuánto se pasa el firmware de ese valor? Pesarlos y medirlo con la báscula.
+\end{Pregunta}
+
+Los objetos pesan de 32.9 a 62.2~g (Tabla~\ref{tab:objetos}); los FORCE\_SET salen de los datos de banco de la mano, ajustados en las tiradas. El firmware compara FORCE\_SET con la fuerza en bruto, que con el dedo cerrado en vacío ya marca su flexión (hasta 492~gf): \texttt{mano.py} escribe el nominal más la base y el residuo de cada dedo, con el tope de 800~gf. Al cerrar, la fuerza queda por debajo de lo escrito. Hasta el mediodía del 17 de noviembre el FORCE\_SET se reescribía cada segundo del transporte (el \textbf{reapriete}); en cada reescritura el índice y el medio empujaban, el pulgar cedía y la fuerza subía hasta 1090~gf, y en un cilindro, a 3012~gf (salida segura). Sin reapriete, los dedos se quedan donde cerraron, y el prisma tumbado pasó a 400~gf para sujetarse sin él. El sobreimpulso lo manda la velocidad del dedo: las manos cierran a SPEED 100 o menos.
+
+\begin{Respuesta}
+FORCE\_SET nominal de \textbf{200--450~gf} por dedo, con la flexión del dedo compensada. Sin reapriete, la fuerza medida en el transporte no pasa de \textbf{696~gf}; con él llegaba a 1090~gf (3.6 veces el nominal). Ningún objeto se deformó: son rígidos.
+\end{Respuesta}
+
+\begin{Pregunta}{6.4.3}
+¿Cómo se sabe que el objeto está entre los dedos antes de levantar?
+\end{Pregunta}
+
+Dedo a dedo, con su ángulo y su fuerza (\texttt{Mano.agarre}): un dedo que llega a su consigna está \textbf{vacío}, y uno que se para antes con fuerza, \textbf{lleno}; como en vacío el índice choca con el pulgar, el tope de cada dedo se midió por mano con \texttt{probar\_manos.py}. El pulgar del cilindro y de los prismas llega a su consigna con el objeto entre los dedos: cuenta como lleno si su fuerza, sin el residuo, pasa de 0.25 de su FORCE\_SET. En el transporte, el objeto \textbf{se escapó} si el pulgar o todos los dedos que agarran llegan a su consigna, o si la fuerza de todos cae bajo 0.4 de su FORCE\_SET, en dos lecturas seguidas; la caída de fuerza se añadió porque, sin reapriete, una esfera cayó sin que los dedos se movieran. Hubo 23 escapes; tres, con el prisma y el pulgar en su tope, fueron falsos con el umbral anterior de lleno (0.5). Con 0.25, sobre los transportes grabados, los reales se siguen detectando.
+
+\begin{Respuesta}
+Un dedo que se para \textbf{antes de su tope en vacío} con fuerza está lleno; uno que llega a su tope, vacío (el pulgar en su tope, lleno si aprieta). Se levanta solo con todos los dedos del agarre llenos, y en el transporte se vigila el escape por los dedos y por la caída de fuerza.
+\end{Respuesta}
+
+\begin{Pregunta}{6.4.4}
+¿Cómo se detecta el contacto con la mesa al bajar, si el codo no sirve? Comparar táctil, fuerza de los dedos y error de seguimiento del brazo: cuál aparece antes y con qué umbral.
+\end{Pregunta}
+
+Con \texttt{probar\_toque.py}, la yema bajando a 4--10~mm/s sobre espuma, madera y la mesa: el \textbf{táctil} no responde por Modbus TCP (de 1062 taxeles, $\sim$30 cambian, bajo el umbral); el \textbf{error del brazo} no distingue el apoyo, porque la yema va 8--19~mm por encima de su consigna toda la bajada; y la \textbf{fuerza del índice}, limpia (0--1~gf quieto), \textbf{baja} al tocar, de $-12$ a $-121$~gf, porque la mesa empuja la yema hacia la palma. La bajada final es una recta guiada con pausa a 15~mm y el final a 4~mm/s; al notar el contacto, la consigna se queda a esa altura.
+
+\begin{Respuesta}
+Con la \textbf{fuerza del índice}, que \textbf{baja} al tocar: $|$fuerza $-$ base$|>$\textbf{5~gf en 3 lecturas}, con un límite de posición de 10~mm bajo la mesa. En el nivel~1, una diana paró por fuerza (25~gf) y tres por posición, con la yema apoyada.
+\end{Respuesta}
+
+\begin{Pregunta}{6.4.5}
+¿En qué orden se abre la mano y se retira el brazo para que el objeto quede quieto y no ruede ni vuelque?
+\end{Pregunta}
+
+La mano baja en recta dentro de la bandeja hasta la altura de suelta del objeto, abre solo los dedos que sujetan, se retira en recta y abre los recogidos 8~cm más arriba: abriendo los cinco a la vez, el medio recogido empujaba el cilindro contra la pared. Al acabar la tirada, las dos manos se abren del todo, también el giro del pulgar.
+
+\begin{Respuesta}
+Bajar dentro de la bandeja, \textbf{abrir los dedos que sujetan}, retirarse en recta y abrir los recogidos 8~cm más arriba. Los 40 objetos colocados quedaron quietos dentro de su bandeja.
+\end{Respuesta}
+
+\begin{Pregunta}{6.4.6}
+Si el mapa de alcance exige entrega de mano a mano: ¿cómo sabe la mano que recibe que ya sujeta antes de que la otra abra?
+\end{Pregunta}
+
+Desde toda la zona de recogida, la mano del lado de la bandeja de cada objeto alcanza el objeto y su bandeja (6.1.1), así que cada objeto lo coge y lo deja la mano de su lado.
+
+\begin{Respuesta}
+\textbf{No la exige}, y no se implementó. Si hiciera falta, la mano que recibe sabría que sujeta con la comprobación de 6.4.3 (sus dedos parados con fuerza), y solo entonces abriría la otra.
+\end{Respuesta}

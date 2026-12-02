@@ -1,0 +1,32 @@
+% Despliegue: procesos en el PC2 del robot, cómo se reparten el cuerpo y qué pasa si uno calla.
+\begin{frame}[plain]
+\begin{Lienzo}
+\Cabecera{II · Arquitectura (sección 5)}{Despliegue: el lazo corre en el robot}
+% Caja del PC2
+\fill[GrisClaroUTEC!45,rounded corners=4bp] (196,86) rectangle (742,338);
+\Texto{208}{106}{Calibri}{16}{000000}{\bfseries PC2 del robot}
+\node[bloqueL,minimum width=124bp,minimum height=58bp] (cam) at (100,170) {Cámara\\RealSense D435i\\[-1bp]{\fontsize{11bp}{12bp}\selectfont USB, en la cabeza}};
+\node[bloque,minimum width=200bp,minimum height=74bp,align=left] (srv) at (330,170) {\bfseries \texttt{camara\_servidor.py}\ \ {\mdseries (root)}\\[1bp]{\fontsize{12bp}{14bp}\selectfont color, profundidad e IR,}\\[-2bp]{\fontsize{12bp}{14bp}\selectfont 640×480 a 30 fps}};
+\node[bloqueC,minimum width=200bp,minimum height=74bp,align=left] (man) at (608,170) {\bfseries \texttt{manipulacion.py}\ \ {\mdseries (unitree)}\\[1bp]{\fontsize{12bp}{14bp}\selectfont percepción → plan → supervisor,}\\[-2bp]{\fontsize{12bp}{14bp}\selectfont manos y registro de la tirada}};
+\node[bloqueC,minimum width=200bp,minimum height=58bp,align=left] (arn) at (608,290) {\bfseries \texttt{arnes.py}\ \ {\mdseries (unitree)}\\[-1bp]{\fontsize{12bp}{14bp}\selectfont piernas, estabilizador y brazos}};
+\node[bloqueG,minimum width=200bp,minimum height=58bp] (rob) at (330,290) {27 juntas e IMU\\[-1bp]{\fontsize{11bp}{12bp}\selectfont \texttt{rt/lowcmd} y \texttt{rt/lowstate}}};
+\node[bloqueL,minimum width=150bp,minimum height=58bp] (ins) at (850,170) {Manos Inspire\\[-1bp]{\fontsize{11bp}{12bp}\selectfont Modbus TCP}\\[-2bp]{\fontsize{11bp}{12bp}\selectfont .211 izq. · .210 der.}};
+\node[bloqueL,minimum width=150bp,minimum height=58bp] (port) at (850,290) {Portátil y PC de\\simulación\\[-1bp]{\fontsize{11bp}{12bp}\selectfont gemelo y pruebas}};
+\draw[flecha] (cam) -- (srv);
+\draw[flecha] (srv) -- node[rotulo,above=1bp] {ZMQ :5556} (man);
+\draw[flecha] ($(man.south)+(-50,0)$) -- node[rotulo,left=2bp] {brazos} ($(arn.north)+(-50,0)$);
+\draw[flecha] ($(arn.north)+(50,0)$) -- node[rotulo,right=2bp] {estado} ($(man.south)+(50,0)$);
+\draw[flecha] (arn) -- node[rotulo,above=1bp] {500 Hz} (rob);
+\draw[flecha] (man) -- (ins);
+\draw[flecha,dashed] (port.west) -- node[rotulo,above=1bp,font=\FuenteCalibri\fontsize{11bp}{12bp}\selectfont] {rsync} (arn.east);
+% Por qué
+\foreach \x/\tit/\txt in {36/{Dos procesos para la cámara}/{La cámara exige root y el DDS de Unitree falla bajo sudo: va en un proceso aparte y pasa cada fotograma por ZMQ local.},
+  337/{\texttt{arnes.py} sostiene, la tirada pide}/{\texttt{arnes.py} lleva el cuerpo y presta los brazos (puerto 5557). Sin latido en 2 s, congela los brazos; si \texttt{arnes.py} para, la tirada hace su salida segura.},
+  638/{Si todo calla, cae en la cuerda}/{Sin órdenes, los motores quedan sin par a los 0.2 s: la cuerda es el seguro. El portátil solo despliega, lanza y analiza.}}{
+  \Recuadro{\x}{354}{286}{151}
+  \Acento{\x}{354}{505}
+  \Parrafo{\x+18}{380}{256}{Calibri}{18}{21}{000000}{\bfseries\tit}
+  \Parrafo{\x+18}{406}{256}{Calibri}{15}{18.5}{4E4B4C}{\txt}
+}
+\end{Lienzo}
+\end{frame}

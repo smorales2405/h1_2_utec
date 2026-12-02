@@ -1,0 +1,67 @@
+\subsection{Espacio de trabajo y calibración (6.1)}
+\label{sec:espacio}
+
+\begin{Pregunta}{6.1.1}
+Con el URDF y la cinemática inversa, ¿qué parte de un plano a 86~cm alcanza cada mano con la palma mirando hacia abajo y con la palma de lado? ¿Cómo cambia con la distancia $d$? Con la muñeca limitada a 27°, no todas las orientaciones son posibles.
+\end{Pregunta}
+
+Con una IK propia sobre el URDF con las manos RH56DFTP (Pinocchio) se barrió una rejilla del plano de la mesa, con la mano a la altura de agarre, la orientación dentro de una banda (palma abajo a $\le$35°; de lado, los dedos 15--55° hacia abajo) y las colisiones de la mano y el antebrazo comprobadas en el gemelo; sobre el mismo plano se proyectó lo que ve la cámara (Figura~\ref{fig:alcance}). Con la palma abajo la mano llega hasta x~$\approx$~0.56~m del torso, y la cámara ve la mesa desde x~$\approx$~0.40~m; con la muñeca limitada, el ancho de la mano solo llega a +90\ldots+165° con la derecha y a $-150\ldots-90$° con la izquierda. De lado, el prisma tumbado choca con la mesa, las bandejas o el torso, y con el montaje final no hay IK en ninguno de 8 sitios de la zona. Como el alcance no pasa de x~$\approx$~0.56~m, cada centímetro que la mesa se aleja es tablero perdido; el límite cercano lo pone el muslo, que toca el tablero si su borde está a menos de 0.28~m de la pelvis.
+
+\begin{Respuesta}
+Con la palma abajo, cada mano alcanza x~0.40--0.56~m y $|y|\le0.20$~m del torso a la vez que la cámara lo ve: la zona de recogida es de \textbf{40$\times$16~cm}. Se eligió \textbf{$d\approx14$~cm} (borde a 0.275~m), lo más cerca que deja el muslo. De lado no hay agarre útil con este montaje.
+\end{Respuesta}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.66\textwidth]{mapa_alcance.png}
+    \caption{Mapa de alcance con el borde de la mesa a 0.33~m (izq.) y a 0.26~m (der.): azul, lo ve el color; verde, se ve y se coge desde arriba; amarillo, se alcanza sin verse; a trazos, la zona de 40$\times$25~cm de la guía.}
+    \label{fig:alcance}
+\end{figure}
+
+\begin{Pregunta}{6.1.2}
+¿Qué parte de la mesa ve la cámara y a qué distancia está? ¿Es la profundidad de la D435i fiable a esa distancia y cuánto error tiene sobre el tablero vacío?
+\end{Pregunta}
+
+Con los brazos fuera de la vista, el color ve la mesa desde x~$\approx$~0.36~m hasta su borde lejano, con los cuatro ArUco de las esquinas. Sobre el tablero vacío, el plano ajustado a la nube es estable, pero entre los ArUco 2 y 3 la cámara da 736--740~mm y la wincha 716, y la mesa de la profundidad queda $\sim$10~mm baja. Por eso el marco de la mesa se escala en cada fotograma con sus ArUco, y su altura se corrige con un \textbf{toque de prueba}: antes del nivel~2 cada mano baja hasta notar la mesa con la fuerza del índice (de $-3.7$ a $+4.7$~mm entre sesiones).
+
+\begin{Respuesta}
+La cámara ve la mesa desde x~$\approx$~0.36~m, con la zona a \textbf{0.83--1.0~m}. La profundidad es estable (plano a \textbf{2.8~mm rms}), pero mide un \textbf{2--3~\% de más} a 1~m y deja la mesa $\sim$10~mm baja: se corrige con la escala de los ArUco y con el toque de prueba.
+\end{Respuesta}
+
+\begin{Pregunta}{6.1.3}
+¿Cómo se obtiene la transformación cámara--torso? ¿Cuántas poses hacen falta y qué error residual queda?
+\end{Pregunta}
+
+Con un ArUco de 5~cm en el dorso de cada mano, \texttt{arnes.py} lleva los brazos por 32 poses elegidas en el gemelo sin colisiones y con el marcador entero en la imagen; en cada una se guardan las juntas medidas y la imagen, y \texttt{calibrar\_camara\_torso.py} ajusta por mínimos cuadrados la pose de la cámara y la de cada marcador en su mano. En el gemelo, con una cámara desviada del URDF y ruido en las juntas y la profundidad, recupera la cámara a 1.3~mm y 0.07° (Kabsch entre los centros de los marcadores da 8~mm y 0.4°). En el robot, con las manos a 0, que no entran en el ajuste, la nube de las manos frente al modelo pasa de 2.2--3.0~cm de diferencia con el URDF a 0.9--1.0~cm, y el gemelo coincide con la imagen real (Figura~\ref{fig:calibracion}). Los 2° de diferencia están en el marco de los brazos, que es el que importa para que la mano llegue a donde la cámara ve el objeto.
+
+\begin{Respuesta}
+Por mínimos cuadrados con el marcador del dorso en \textbf{32 poses} (16 por mano): residuo de \textbf{1.57~px / 1.7~mm}; la cámara, a 13.9~mm y 2.25° del URDF. Fichero con fecha: \texttt{config/calibracion\_20261017\_1944.yaml}.
+\end{Respuesta}
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[b]{0.25\textwidth}\centering\includegraphics[width=\textwidth]{arucos_manos.jpg}\caption{ArUco en las manos.}\end{subfigure}\hspace{0.03\textwidth}
+    \begin{subfigure}[b]{0.44\textwidth}\centering\includegraphics[width=\textwidth]{gemelo_vs_real.png}\caption{El gemelo (rojo) sobre la imagen real.}\end{subfigure}
+    \caption{Calibración cámara--torso: los contornos del gemelo coinciden con la mesa, los ArUco, las asas y las manos.}
+    \label{fig:calibracion}
+\end{figure}
+
+\begin{Pregunta}{6.1.4}
+El marcador mide dónde está la mano y las juntas, dónde cree el modelo que está. Con el brazo 5° corto, ¿qué se calibra en realidad si se usan las consignas en lugar de las juntas medidas?
+\end{Pregunta}
+
+En las 32 poses, la consigna y la junta medida difieren 0.8° de media (2.9° como máximo). Con las consignas, el ajuste mete en la pose de la cámara el error de seguimiento del brazo, que cambia con la postura y con el peso.
+
+\begin{Respuesta}
+Con las consignas se calibra la cámara \emph{más} el error del brazo: sale \textbf{41~mm} movida y el residuo pasa de 1.7 a \textbf{8.1~mm}. La calibración se hace con las \textbf{juntas medidas}.
+\end{Respuesta}
+
+\begin{Pregunta}{6.1.5}
+¿Cuánto se mueve la cámara con el robot quieto, solo por el equilibrio? Medirlo con un marcador fijo en la mesa.
+\end{Pregunta}
+
+Con \texttt{vibracion\_camara.py}, 60~s con el robot de pie y sin tocarlo, detectando a subpíxel los ArUco 2 y 3 de la mesa en 1799 fotogramas: lo que mueve a los dos a la vez (0.09~px) es igual al ruido de la detección (0.12--0.13~px). El yaw de la IMU, en cambio, deriva mientras la cámara no gira: el vigilante le resta la deriva medida con los ArUco.
+
+\begin{Respuesta}
+Con el robot quieto en el arnés, la cámara se mueve \textbf{menos de 0.1~px} ($<$0.2~mm en la mesa): despreciable frente al error de la profundidad. Lo que deriva es el yaw de la IMU.
+\end{Respuesta}

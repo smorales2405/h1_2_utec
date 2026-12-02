@@ -1,0 +1,24 @@
+% Nivel 2 · prisma: la profundidad no ve su tapa naranja; se reconoce por el color de la tapa.
+\begin{frame}[plain]
+\begin{Lienzo}
+\Cabecera{V · Resultados}{Nivel 2 · prisma: visto por su tapa}
+\Foto{36}{82}{290}{163}{pri_cerrar}
+\Foto{36}{255}{290}{163}{pri_soltar}
+\Pie{36}{436}{290}{Tirada 013729 (13 nov, escala 1): tres dedos con el pulgar de tope y suelta en la bandeja A.}
+\BotonVideo{36}{474}{nivel2_prisma.mp4}{Vídeo prisma}
+\Fila{346}{82}{578}{92}{PROBLEMA}{La profundidad no ve su tapa naranja: \textbf{14 mm de sus 40}, y a veces ningún grupo: «0 objetos» con el prisma en la mesa. En diagonal hacia el robot, la mano izquierda no lo alinea.}
+\Fila{346}{182}{578}{92}{CAMBIO}{La tapa en su color confirma la clase y da la posición y el yaw; si la profundidad no la ve, vale que salga \textbf{saturada en el IR}. Tumbado, tres dedos con el pulgar de tope, a 4.2 cm.}
+\Fila{346}{282}{578}{60}{RESULTADO}{\textbf{2 colocados en 9 tiradas}, los dos al primer intento y a escala 1 (117 y 121 s).}
+\Tabla{346}{356}{p{86bp}p{64bp}p{90bp}p{80bp}p{258bp}}{%
+\FCab
+\CabI{86}{24}{13}{Tirada} & \Cab{64}{24}{13}{Escala} & \Cab{90}{24}{13}{Duración} & \Cab{80}{24}{13}{Giro} & \Cab{258}{24}{13}{Fuerza máx. (medio / índice / pulgar)}\\\hline
+\FGris
+\CelI{86}{24}{12.5}{013729} & \Cel{64}{24}{12.5}{1} & \Cel{90}{24}{12.5}{117 s} & \Cel{80}{24}{12.5}{0.29°} & \Cel{258}{24}{12.5}{652 / 821 / 546 gf}\\\hline
+\FCian
+\CelNI{86}{24}{12.5}{025513} & \CelN{64}{24}{12.5}{1} & \CelN{90}{24}{12.5}{121 s} & \CelN{80}{24}{12.5}{0.24°} & \CelN{258}{24}{12.5}{636 / 820 / 662 gf}\\\hline
+}
+\Recuadro{346}{440}{578}{65}
+\Acento{346}{440}{505}
+\Parrafo{362}{461}{554}{Calibri}{14.5}{17.5}{000000}{\textbf{Sin reconocer en 6 tiradas y sin plan en 1.} En la 025236, la profundidad daba la mesa sobre su huella y el IR, la tapa saturada: con el cambio, 0.7 en su sitio. Falta verlo en el robot.}
+\end{Lienzo}
+\end{frame}

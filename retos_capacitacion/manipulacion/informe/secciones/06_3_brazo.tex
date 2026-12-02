@@ -1,0 +1,79 @@
+\subsection{Brazo, cuerpo y trayectorias (6.3)}
+\label{sec:brazo}
+
+\begin{Pregunta}{6.3.1}
+¿Cuántos pasos y cuánto giro provoca un mismo movimiento del brazo hecho en 5, 10, 20 y 30~s? Medirlo y dibujar la curva. ¿Influye más la velocidad, la aceleración o el desplazamiento del centro de masas?
+\end{Pregunta}
+
+Con la marcha de Unitree el robot daba pasos antes incluso de mover el brazo (sección~\ref{sec:arnes}), así que la curva se midió de pie en el arnés. \texttt{curva\_pasos.py} hace dos movimientos de mínima sacudida, ida y vuelta, a 30, 20, 10 y 8~s (5~s queda bajo el mínimo de 8~s de la sección~10): la \textbf{observación} (el centro de masas del robot se va 4.0~cm atrás) y un \textbf{alcance} del brazo izquierdo (+0.3~cm). Ninguno dio pasos, con un giro $\le$0.31° y una inclinación $\le$0.19° (Figura~\ref{fig:curva}). El pico de pitch sigue al desplazamiento del centro de masas ($r^2$ 0.74; con el giro, 0.67) y no a la velocidad ni a la aceleración ($r^2\le0.3$): la observación cambia 25~N\,m en los tobillos a cualquier velocidad, y el alcance, 3. Lo que sí sube con la velocidad es el error de seguimiento de los brazos: 2.1--2.4° a 30--20~s y 3.6--4.3° a 10--8~s.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.56\textwidth]{fig_curva_pasos.pdf}
+    \caption{Curva de pasos (10 de noviembre): pico de inclinación y de giro del torso frente a la duración del movimiento.}
+    \label{fig:curva}
+\end{figure}
+
+\begin{Respuesta}
+De pie en el arnés: \textbf{0 pasos} y giro $\le$\textbf{0.31°} a 8, 10, 20 y 30~s, sin dependencia de la duración. Lo que más influye es el \textbf{desplazamiento del centro de masas}. La duración mínima de un tramo queda en \textbf{8~s}, el tope de la sección~10.
+\end{Respuesta}
+
+\begin{Pregunta}{6.3.2}
+Con esa curva y cuatro objetos por tirada, ¿cuál es el tiempo mínimo por objeto? Presupuesto de tiempo de la tirada.
+\end{Pregunta}
+
+Cada objeto son ocho tramos de brazo (sobre el objeto, aproximar, agarrar, levantar, sobre la bandeja, bajar, retirar y volver a la observación): los libres, de 8~s, y los finos, en línea recta a 1--3~cm/s. Con las tiradas de un objeto (67--74~s por objeto, 18--20~s para llevar los brazos a la observación y 17~s de salida) se presupuestaron $\sim$5.5~min para cuatro. La tirada 063422, la de los cuatro objetos en su bandeja, duró 327.5~s: 17.6~s hasta la observación, 13.0~s para observar y planificar los cuatro, 280.0~s para cogerlos, llevarlos y volver (65.6--73.7~s cada uno) y 16.6~s de salida.
+
+\begin{Respuesta}
+\textbf{63--80~s por objeto a escala~1} en los colocados. Una tirada de cuatro objetos, \textbf{5~min 28~s} medidos (063422), lo previsto.
+\end{Respuesta}
+
+\begin{Pregunta}{6.3.3}
+¿Qué hace el brazo que no trabaja? El contrapeso de \texttt{caja\_cuadrado.py} dio 0 pasos: ¿sirve aquí, con el brazo de trabajo delante y bajo?
+\end{Pregunta}
+
+Los dos brazos van juntos y en espejo a la \textbf{pose de observación} (las manos al costado, 59~cm sobre la mesa y fuera de la imagen de la zona). Desde ahí trabaja un brazo y el otro se queda quieto; el supervisor hace los objetos de un brazo antes de pasar al otro. El cuerpo lo sostiene el estabilizador, y el alcance de un brazo mueve el torso menos de 0.09° (6.3.1).
+
+\begin{Respuesta}
+Se queda \textbf{quieto en la pose de observación}, al costado y fuera de la imagen. Con el cuerpo sostenido en el arnés, el contrapeso no hace falta.
+\end{Respuesta}
+
+\begin{Pregunta}{6.3.4}
+¿Se corrige el error de 5° subiendo kp, con un modelo del error, o cerrando el lazo con el marcador visible? ¿Qué le pasa al equilibrio al subir kp?
+\end{Pregunta}
+
+Los brazos llevan un \textbf{par de gravedad} calculado con las masas identificadas de cada brazo (rms de 0.34--0.36~N\,m frente a 2.3--2.6 con las del URDF) y las ganancias \texttt{tuned\_gff} del Hito~0; aun así, bajando a la mesa la yema va 8--19~mm por encima de su consigna. En los tramos finos el lazo se \textbf{cierra con la postura medida}, no con el marcador, que la mano tapa: la consigna es la de la recta más una corrección que integra cuánto se aparta la postura medida (tope de 0.10~rad). Al cerrar la mano, con la consigna quieta, el rozamiento estático de las juntas corría el brazo hasta 9~mm; desde que la corrección sigue integrando mientras la mano cierra, se queda a $\pm$3--4~mm.
+
+\begin{Respuesta}
+Con un \textbf{modelo de la gravedad} de los brazos y \textbf{cerrando el lazo con las juntas medidas}, también mientras la mano cierra: la mano llega a \textbf{$\le$4.9~mm} del plan. En el arnés, subir kp no afecta al equilibrio (torso $<$0.1°).
+\end{Respuesta}
+
+\begin{Pregunta}{6.3.5}
+¿Trayectoria en articulares o en cartesianas? ¿Qué altura de seguridad sobre la mesa y cómo se garantiza que el antebrazo no la golpea?
+\end{Pregunta}
+
+En articulares, con mínima sacudida ($\ge$8~s, $\le$0.5~rad/s), los tramos libres; en línea recta, los finos (agarrar a 1~cm/s, levantar y bajar a 2~cm/s, retirarse a 3~cm/s), guiados con la postura medida a $<$2.5~mm de la recta. Cada tramo se comprueba en el gemelo antes de ejecutarse, con el brazo, la mano y el objeto que lleva, contra la mesa, el labio, las asas, las bandejas, el cuerpo, el otro brazo y los demás objetos; lo que la percepción ve sin reconocer entra como una caja con 1~cm de margen (sin ella, un plan del prisma pasaba el índice a 2~mm de un bulto). Antes de coger nada, la tirada comprueba que cada objeto se ve y tiene plan, simulando el orden de recogida.
+
+\begin{Respuesta}
+\textbf{Articulares} para los tramos libres y \textbf{rectas cartesianas guiadas} a 1--3~cm/s para coger y soltar. Altura de seguridad de \textbf{15~cm} (solo el descenso final baja de ella), y cada tramo comprobado en el gemelo con 2~cm de holgura (5~mm al agarrar).
+\end{Respuesta}
+
+\begin{Pregunta}{6.3.6}
+¿Qué consigna recibe la cintura (índice 12) y por qué?
+\end{Pregunta}
+
+La cintura se sujeta en su postura de pie (la de FSM 201, prácticamente 0) y no se mueve en ninguna tirada.
+
+\begin{Respuesta}
+Una \textbf{consigna fija}, la de su postura de pie: girarla 20° no amplía el alcance (6.1.1) y movería la cámara y el centro de masas.
+\end{Respuesta}
+
+\begin{Pregunta}{6.3.7}
+Al acabar o al abortar, el peso baja a 0 y la política recupera el brazo. ¿Desde qué pose es seguro hacerlo, y qué hace el supervisor si se aborta con la mano sobre la mesa?
+\end{Pregunta}
+
+En reposo de la marcha (brazos colgando) la yema queda 17~cm por debajo del tablero: subir el antebrazo desde ahí, o bajarlo desde la mesa con el peso a 0, barre el borde. Por eso cada tirada empieza y acaba en la pose de observación, y el reposo en el arnés son los brazos a 0 (manos 25~cm sobre el tablero), que \texttt{arnes.py} sostiene al recuperar el control.
+
+\begin{Respuesta}
+Solo desde la \textbf{pose de observación} hacia el reposo. Abortando con la mano sobre la mesa: congelar, abrir, subir a 15~cm, observación (por un punto alto si hace falta), reposo y entonces soltar. Probado en las \textbf{12 salidas seguras} reales (sección~\ref{sec:seguridad}).
+\end{Respuesta}

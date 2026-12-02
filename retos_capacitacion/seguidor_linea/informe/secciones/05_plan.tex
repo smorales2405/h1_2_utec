@@ -1,0 +1,51 @@
+\section{Plan de trabajo e hitos}
+\label{sec:plan}
+
+El enunciado organiza el reto en seis fases con tres hitos que se verifican antes de seguir, y prohíbe las órdenes de marcha autónomas antes del Hito~3 (sección~8). El equipo siguió el mismo orden y las mismas puertas, repartido en varias sesiones entre el 3 de octubre y el 10 de noviembre de 2026, con una fase previa en la que se escribió el código con el robot solo en lectura (Tabla~\ref{tab:plan}). Dos condiciones del entorno cambiaron el plan: la primera cinta era clara sobre suelo oscuro y se cambió por una negra el 5 de octubre, lo que obligó a repetir el Hito~1; y las pistas de los niveles 2 a 4 se montaron en noviembre, con los radios que permitió el espacio. Antes de montar cada pista, el control y la percepción se probaron en el simulador sobre imágenes sintéticas de esa pista.
+
+\begin{table}[!htbp]
+\centering
+\caption{Plan por hitos de la sección~8: entregable exigido, lo que se hizo y cuándo.}
+\label{tab:plan}
+\renewcommand{\arraystretch}{1.2}
+{\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{6.0cm}|>{\raggedright\arraybackslash}p{1.6cm}|}
+\hline
+\textbf{Fase} & \textbf{Entregable exigido} & \textbf{Lo que se hizo} & \textbf{Cuándo} \\ \hline
+Previa (no exigida) & -- & Esqueleto de los cinco bloques, servidor de la cámara, registro y pruebas; el robot solo en lectura & 2--3 oct \\ \hline
+\textbf{Hito 1} · Preparación y medida & Interfaces por escrito; altura, inclinación y zona ciega medidas & Interfaces en \texttt{docs/PLAN.md}; calibración con marcas a 1 y 4~m: 1.66~m, 54.1°, suelo visible de 0.10 a 4.07~m (pregunta 6.1) & 3 y 5 oct \\ \hline
+Conjunto de datos & Tres recorridos con imágenes e IMU; respuesta al escalón de $v_{yaw}$ & 12 recorridos del nivel~1 llevados con \texttt{wasd} (cinta blanca y negra, con y sin emisor); escalones a $v_x$ 0 y 0.2~m/s (6.3.1). Después, 5 del nivel~2 y 4 del nivel~3 & 3 y 5 oct; 6--7 nov \\ \hline
+\textbf{Hito 2} · Percepción sin robot & Línea superpuesta, \% de detección, tiempo por fotograma y pruebas & Vídeos con la línea superpuesta (Figura~\ref{fig:percepcion}); 99~\% de detección donde se ve la línea; 3.1--3.4~ms por fotograma en el PC2; 13 pruebas sintéticas y una de regresión & 5 oct \\ \hline
+\textbf{Hito 3} · Control y supervisor en simulacro & Órdenes con el signo correcto; el vigilante para al tapar la cámara & Simulador de lazo cerrado con la marcha medida (14/14 tiradas con la peor marcha). En el robot, sin ningún \texttt{Move}: signos correctos y PARADA a los 3.0~s con la cámara tapada (Tabla~\ref{tab:simulacro}) & 5--6 oct \\ \hline
+Pruebas en el robot por niveles & De menor a mayor velocidad; cada fallo se analiza antes de repetir & 36 tiradas; la primera de cada nivel a media escala; cada cambio, probado antes en el simulador (sección~\ref{sec:resultados}) & 8 oct -- 10 nov \\ \hline
+Métricas y cierre & Métricas de la sección~9; informe, código y registros & \texttt{metricas.py} por tirada; \texttt{docs/RESULTADOS.md} con cada iteración; este informe & nov \\ \hline
+\end{tabular}}
+\end{table}
+
+\textbf{Hito 2: percepción sin robot.} La percepción se desarrolló sobre los 12 recorridos grabados del nivel~1 y se evaluó frente a un detector independiente: detecta la línea en el 99~\% de los fotogramas en que la referencia la ve, a 0.2--2.0~cm y 0.05--0.53° de ella, y sigue la barra desde $\sim$2.9~m hasta $\sim$0.3~m (Figura~\ref{fig:percepcion}). El método está en la subsección~\ref{sec:percepcion}.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.42\textwidth]{percepcion_ejemplo.jpg}
+    \caption{Entregable del Hito~2: línea detectada, punto adelantado (círculo) y barra a 1.89~m y a 1.00~m en un recorrido grabado; a la derecha, la vista desde arriba con los puntos de la línea.}
+    \label{fig:percepcion}
+\end{figure}
+
+\textbf{Hito 3: simulacro.} El programa completo corrió en el robot con la cámara en vivo, el robot llevado por el operador y las órdenes registradas sin crear el \texttt{LocoClient}, es decir, sin ningún \texttt{Move} (Tabla~\ref{tab:simulacro}). La primera ronda destapó tres fallos que se corrigieron antes de la segunda: reflejos de los focos del techo que borraban 50--60~cm de cinta, falsos en el borde de la vista que retrasaban la PARADA a $\sim$13~s y una velocidad estimada que caía en el tramo final a ciegas. La primera tirada autónoma fue el 8 de octubre.
+
+\begin{table}[!htbp]
+\centering
+\caption{Entregable del Hito~3: simulacro en el robot (segunda ronda).}
+\label{tab:simulacro}
+\renewcommand{\arraystretch}{1.2}
+{\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{6.0cm}|>{\raggedright\arraybackslash}p{7.9cm}|}
+\hline
+\textbf{Prueba} & \textbf{Resultado} \\ \hline
+Signos: robot alineado, girado $\pm$25° y desplazado $\pm$30~cm & $v_{yaw}$ con el signo esperado en todos los casos \\ \hline
+Tapar la cámara 1.5~s y 5~s & LÍNEA PERDIDA a los 0.3~s; PARADA a los 3.0~s, sin volver a SEGUIMIENTO con la cámara tapada \\ \hline
+Sin línea al empezar & PARADA a los 5~s de escribir SEGUIR \\ \hline
+Parar el servidor de la cámara & PARADA en 0.54~s: cámara sin fotogramas \\ \hline
+Recorrido hasta la barra con el mando & Barra vista de 2.88 a 0.31~m; FIN en la barra \\ \hline
+\end{tabular}}
+\end{table}

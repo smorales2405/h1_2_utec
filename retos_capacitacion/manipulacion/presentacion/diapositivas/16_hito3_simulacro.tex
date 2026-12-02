@@ -1,0 +1,36 @@
+% Hito 3: simulacro en el gemelo, la observación y vuelta en el robot y las salidas seguras reales.
+\begin{frame}[plain]
+\begin{Lienzo}
+\Cabecera{IV · Hito 3}{Hito 3: simulacro y salida segura}
+\Tabla{36}{82}{p{196bp}p{104bp}p{254bp}}{%
+\FCab
+\CabI{196}{24}{13}{Prueba} & \CabI{104}{24}{13}{Dónde} & \CabI{254}{24}{13}{Resultado}\\\hline
+\FGris
+\CelI{196}{38}{12.5}{Observación y vuelta, sin objeto} & \CelI{104}{38}{12.5}{robot, 10 nov} & \CelI{254}{38}{12.5}{0 pasos; brazos a ≤ 3.7° de la consigna; torso de +0.62 a +0.20°}\\\hline
+\FBlanca
+\CelI{196}{38}{12.5}{Manos en el aire, tres preformas} & \CelI{104}{38}{12.5}{robot, 10 nov} & \CelI{254}{38}{12.5}{Las dos contestan y abren siempre, en 1.8–2.5 s}\\\hline
+\FGris
+\CelI{196}{38}{12.5}{Tirada completa sin robot} & \CelI{104}{38}{12.5}{gemelo} & \CelI{254}{38}{12.5}{Nivel 2: los cuatro objetos a su bandeja}\\\hline
+\FBlanca
+\CelI{196}{38}{12.5}{Giro de 6° al cerrar la mano} & \CelI{104}{38}{12.5}{gemelo (prueba)} & \CelI{254}{38}{12.5}{SALIDA\_SEGURA: brazos a 0 y peso a 0}\\\hline
+\FGris
+\CelI{196}{38}{12.5}{Cámara 3 s sin fotogramas, FSM, mando, motor, paso} & \CelI{104}{38}{12.5}{vigilante (prueba)} & \CelI{254}{38}{12.5}{Salida segura por cada causa}\\\hline
+\FBlanca
+\CelI{196}{38}{12.5}{Tapar la cámara y girar el cuerpo} & \CelI{104}{38}{12.5}{robot} & \CelI{254}{38}{12.5}{Pendiente de verlo en un registro}\\\hline
+}
+\Recuadro{36}{352}{554}{153}
+\Acento{36}{352}{505}
+\Cuerpo{54}{374}{526}{13.5}{%
+\Sub{Salidas seguras de verdad, en el robot}\Esp{3}
+\Vin{3 por el corte de fuerza con el cubo (2395, 1571 y 3225 gf); en dos, la mano tampoco abría a la primera.}
+\Vin{1 por una pierna fuera de su postura (el tobillo derecho, a 7.2°) en un toque de prueba.}
+\Vin{1 con Ctrl+C del operador.}\Esp{3}
+En las cinco: el brazo a la observación, los dos al reposo y solo entonces el peso a 0.}
+\CifraBarra[30]{628}{90}{296}{132 pruebas}{automáticas en el PC de simulación (16 en paralelo): percepción, plan, mano, supervisor y arnés}
+\CifraBarra[30]{628}{208}{296}{5 salidas seguras}{en el robot, todas terminadas con los brazos a 0}
+\CifraBarra[30]{628}{310}{296}{0 paradas}{con el mando (L2\,+\,B) en las tiradas}
+\Recuadro{614}{412}{310}{93}
+\Acento{614}{412}{505}
+\Parrafo{630}{433}{286}{Calibri}{14.5}{17.5}{000000}{\textbf{Antes de cada tirada:} la palabra MOVER, el montaje comprobado y \texttt{arnes.py} de pie y nivelado.}
+\end{Lienzo}
+\end{frame}

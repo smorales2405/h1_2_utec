@@ -1,0 +1,26 @@
+% Informe del reto R40-RT-H1_2-0002: el Unitree H1-2 clasificando cuatro objetos con brazos, manos y cámara.
+% Formato de las guías de laboratorio de UTEC (utecinforme.cls), el mismo que el informe del seguidor de línea.
+% Compilar con ./compilar.sh (pdflatex, dos pasadas). Las figuras salen de figuras/ (propias,
+% graficas/generar_graficas.py), de ../presentacion/graficas, ../presentacion/imagenes/fotos y
+% ../presentacion/imagenes/docs, y los esquemas, de las diapositivas de ../presentacion/main.pdf.
+\documentclass{utecinforme}
+
+\graphicspath{{figuras/}{../presentacion/graficas/}{../presentacion/imagenes/fotos/}{../presentacion/imagenes/docs/}}
+
+\begin{document}
+\makefrontpage
+\maketitle
+\input{secciones/00_resumen}
+\newpage
+\tableofcontents
+\input{secciones/01_objetivos}
+\input{secciones/02_reto}
+\input{secciones/03_equipo}
+\input{secciones/04_arquitectura}
+\input{secciones/05_plan}
+\input{secciones/06_respuestas}
+\input{secciones/07_resultados}
+\input{secciones/08_metricas}
+\input{secciones/09_seguridad}
+\input{secciones/10_conclusiones}
+\end{document}

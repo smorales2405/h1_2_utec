@@ -1,0 +1,32 @@
+\section{Seguridad y problemas encontrados}
+\label{sec:seguridad}
+
+Ninguna orden de marcha autónoma se envió antes de superar el simulacro del Hito~3. La Tabla~\ref{tab:seguridad} recoge cómo se cumplió cada condición de la sección~10.
+
+\begin{table}[!htbp]
+\centering
+\caption{Condiciones de la sección~10 y cómo se cumplieron.}
+\label{tab:seguridad}
+\renewcommand{\arraystretch}{1.15}
+{\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{5.0cm}|>{\raggedright\arraybackslash}p{8.9cm}|}
+\hline
+\textbf{Condición} & \textbf{Cómo se cumplió} \\ \hline
+Operador con el mando y L2\,+\,B en todas las tiradas & Marko Puchuri, en las 36 tiradas, sin intervenciones. Además, la tecla ESPACIO del terminal deja el robot quieto de pie. \\ \hline
+Franja de 1.5~m libre & Despejada antes de cada tirada; la cinta rayada del nivel~2 se tapó. \\ \hline
+Topes de 0.4~m/s, 0.2~m/s y 0.5~rad/s; primeras tiradas a la mitad & En \texttt{config/seguidor.yaml}, aplicados por el control y otra vez por \texttt{robot.py}; la primera tirada de cada nivel, a escala 0.5. \\ \hline
+FSM 201, motores y batería & Comprobados antes de cada tirada; el programa lee la FSM cada 2~s y para si cambia. \\ \hline
+Palabra de confirmación & Hay que escribir SEGUIR. \\ \hline
+\texttt{StopMove()} ante fallos & Línea perdida 4.5~s, inclinación $>20$°, motor en fallo, FSM distinta, cámara sin fotogramas o \texttt{lowstate} viejo 0.5~s, excepción, Ctrl+C y 120~s. Probado en el simulacro. Cada \texttt{Move} dura 1~s. \\ \hline
+Interrupciones explicadas con el registro & No hubo; cada tirada en PARADA se analizó antes de repetir. \\ \hline
+Solo alto nivel; sin modificar \texttt{\textasciitilde/robotics40} & Solo \texttt{Move}, \texttt{StopMove} y lectura de \texttt{rt/lowstate}; el equipo trabajó en \texttt{\textasciitilde/utec/seguidor\_linea}. \\ \hline
+\end{tabular}}
+\end{table}
+
+Además de los problemas conocidos de la sección~7, que se evitaron siguiendo sus indicaciones, el trabajo destapó estos:
+\begin{itemize}
+    \item \textbf{El DDS no arranca con \texttt{sudo}} en el PC2, de ahí los dos procesos (sección~\ref{sec:arquitectura}).
+    \item \textbf{Fotogramas viejos por ZMQ}: al escribir SEGUIR el seguidor dejaba de leer, las colas se llenaban y el primer fotograma leído tenía $\sim$3~s. Ahora se descartan los viejos.
+    \item \textbf{Reflejos de los focos del techo} en el IR, que borran tramos de 50--60~cm de cinta y, a veces, la barra.
+    \item \textbf{La marcha} avanza en diagonal y un 14~\% más rápido de lo mandado, no anda por debajo de $\sim$0.18~m/s y, girando en el sitio, se desplaza 0.30--0.41~m en 90° por una causa que no se conoce.
+\end{itemize}

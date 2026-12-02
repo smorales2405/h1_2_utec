@@ -1,0 +1,76 @@
+\subsection{Estimación, pérdida de línea y fin (6.4)}
+
+La estimación (\texttt{seguidor/estimacion.py}) guarda la línea medida en un \textbf{marco fijo al suelo}, girada con el yaw de la IMU, y en cada ciclo la vuelve a poner en el marco actual de la cámara. Sin medida buena, la desplaza con la \textbf{estima de avance}: rumbo por la IMU y avance a $1.14\,v_x$, con un mínimo de 0.18~m/s andando, 7.5° a la izquierda del eje de la cámara.
+
+\begin{Pregunta}{6.4.1}
+El balanceo a 1.43~Hz mueve la línea en la imagen: ¿se filtra, se compensa con el roll y el pitch de la IMU, o las dos cosas? ¿Qué retardo añade un filtro que lo elimine?
+\end{Pregunta}
+
+Se probaron todas las combinaciones de signos de la corrección con roll y pitch sobre un recorrido grabado, y todas empeoran la medida (Tabla~\ref{tab:balanceo}). El torso se balancea como un péndulo invertido sobre los tobillos: la cámara gira y a la vez se desplaza (1.65~m $\times$ 1.5° $\approx$ 4~cm), y las dos cosas casi se anulan. Girar la cámara sobre su centro, que es lo que hace la corrección, mete el error en vez de quitarlo. Lo que sí se compensa es el \textbf{yaw}: sumado al ángulo de la línea, con la IMU tomada 10~ms antes del fotograma (el desfase entre la cámara y la IMU), la oscilación del ángulo cae de $\sim$1° a 0.04--0.13°.
+
+Para eliminar la oscilación de 1.43~Hz haría falta, por ejemplo, una media móvil de un periodo de paso ($T=0.70$~s), cuyo retardo de grupo es $T/2\approx0.35$~s: tanto como el de la marcha. No hace falta, porque la oscilación que queda es de $\sim$1~cm y la propia marcha filtra la que llega a $v_{yaw}$ ($t_{63}\approx0.5$~s).
+
+\begin{table}[!htbp]
+\centering
+\caption{Oscilación de la línea medida andando según la corrección del balanceo.}
+\label{tab:balanceo}
+\renewcommand{\arraystretch}{1.15}
+{\footnotesize
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Corrección} & \textbf{Desplazamiento lateral} & \textbf{Ángulo} \\ \hline
+\textbf{Ninguna (pose calibrada fija)} & \textbf{1.01~cm} & 0.98° \\ \hline
+Roll y pitch de la IMU (cualquier combinación de signos) & 2.86--3.17~cm & 0.97--0.99° \\ \hline
+\textbf{Ángulo + yaw de la IMU (10~ms antes del fotograma)} & -- & \textbf{0.04--0.13°} \\ \hline
+\end{tabular}}
+\end{table}
+
+\begin{Respuesta}
+\textbf{No se filtra ni se corrige con roll y pitch}, porque la corrección lo empeora (de 1.0 a $\sim$3~cm). Se compensa con el \textbf{yaw de la IMU}, y el ángulo pasa a oscilar 0.04--0.13° en vez de $\sim$1°. Un filtro que eliminara la cadencia añadiría $\sim$0.35~s de retardo.
+\end{Respuesta}
+
+\begin{Pregunta}{6.4.2}
+Durante la interrupción de 40~cm la cámara no ve nada útil: ¿qué referencia mantiene el rumbo? Pista: el yaw de la IMU ya cerró el lazo en \texttt{cuadrado.py}.
+\end{Pregunta}
+
+Se reprodujo todo el lazo sobre los 12 recorridos grabados (\texttt{herramientas/reproducir.py}) tapando la cámara 2~s de cada 4~s: al volver a ver la línea, la predicha estaba a 1.5--5.7~cm de mediana de la medida (máximo 6.5~cm) y a menos de 0.3°. Cruzar 40~cm a 0.2~m/s son 2~s. Además, la percepción solo corta la línea en huecos de más de 0.5~m. En las tiradas del nivel~3 con el hueco centrado en la unión de los semicírculos, la línea se perdió 2.0--2.5~s en total, lo mismo que sin hueco.
+
+\begin{Respuesta}
+La \textbf{línea estimada en un marco fijo al suelo}, girada con el yaw de la IMU y desplazada con la estima de avance. Tras 2~s a ciegas sobre datos reales queda a 1.5--5.7~cm y menos de 0.3° de la real. Además, la percepción salta huecos de hasta 0.5~m.
+\end{Respuesta}
+
+\begin{Pregunta}{6.4.3}
+¿Cuánto tiempo sin línea se tolera antes de parar, y de qué depende ese valor?
+\end{Pregunta}
+
+Tras 0.3~s sin una medida buena, el supervisor pasa a LÍNEA PERDIDA: sigue la línea estimada a 0.6 veces la velocidad y, si queda a un lado, para y gira hacia ella o la busca en arco. A los 4.5~s pasa a PARADA. El valor sale de lo que hay que cruzar a ciegas a la velocidad mínima de la marcha, más las pausas de giro:
+
+\[
+T_{\mathrm{perdida}} \ge \frac{\text{hueco} + \text{zona ciega}}{v_{\min}} = \frac{0.4~\mathrm{m} + 0.2~\mathrm{m}}{0.18~\mathrm{m/s}} = 3.3~\mathrm{s}.
+\]
+
+Con los 3~s iniciales, la S del enunciado con sombra justo después del hueco paraba en el simulador. El límite superior lo pone la deriva de la estima a ciegas (6.4.2). Con la barra o la esquina confirmadas a menos de 0.6~m, no ver la línea es lo normal (zona ciega), con un tope de 6~s. En el simulacro, con la cámara tapada, pasó a LÍNEA PERDIDA a los 0.3~s y a PARADA a los 3.0~s, el valor de entonces.
+
+\begin{Respuesta}
+\textbf{0.3~s} para pasar a LÍNEA PERDIDA y \textbf{4.5~s} para parar. Depende del hueco y la zona ciega que hay que cruzar a la velocidad mínima de la marcha (3.3~s), más las pausas de giro, y lo limita la deriva de la estima a ciegas.
+\end{Respuesta}
+
+\begin{Pregunta}{6.4.4}
+La barra de fin entra en la zona ciega antes de que el robot llegue: ¿cómo se decide cuándo parar sin odometría?
+\end{Pregunta}
+
+Con la distancia a la barra medida mientras se ve y la velocidad real medida con ella. La barra se detecta desde $\sim$2.9~m y vale tras 5 avistamientos. Mientras se ve, hasta $\sim$0.3~m, la velocidad real sale de una recta sobre su distancia en el último 1.2~s, contando desde 1.5~s después del último cambio de $v_x$: medirla antes hizo parar 17--25~cm antes de la barra en el nivel~2. Cuando la barra sale de la vista, su distancia se sigue contando a ciegas con esa velocidad. Se manda \texttt{StopMove} cuando, sumando lo que el robot anda al frenar ($v\times0.5$~s), la puntera quedaría 10~cm pasada el borde cercano de la barra; el enunciado admite 30~cm. Contar la distancia con $v_x$ por un factor fijo no sirve, porque el factor varía de 1.2 a 1.6 según $v_x$.
+
+\begin{Respuesta}
+Midiendo la distancia a la barra y la velocidad real mientras se ve, contando a ciegas el último tramo y mandando \texttt{StopMove} cuando la puntera, con 0.5~s de frenado, quedaría 10~cm pasada la barra. En las últimas tiradas de cada nivel, el \textbf{centro de los pies quedó sobre el centro de la barra}.
+\end{Respuesta}
+
+\begin{Pregunta}{6.4.5}
+En la esquina del nivel 4, ¿cómo se detecta que la línea gira 90° y cuándo empezar el giro sobre el eje?
+\end{Pregunta}
+
+Donde acaba la línea, la percepción busca cinta transversal a los dos lados. Si cubre al menos el 55~\% de un lado y menos del 20~\% del otro, es una esquina hacia ese lado, y la estimación la confirma tras 5 avistamientos; en la pista montada se ve desde la salida. El supervisor pasa a GIRO DE ESQUINA cuando el centro de giro, contando el frenado, llega a \textbf{0.3~m antes de la esquina}. Entonces para, espera 1~s, gira 90° en el sitio con el yaw de la IMU a 0.25~rad/s (tolerancia de 3°) y sigue cuando ve la línea nueva. El adelanto salió del robot: girando 90° en el sitio, el robot se desplaza 0.30--0.41~m hacia donde andaba (sección~\ref{sec:resultados}).
+
+\begin{Respuesta}
+Se detecta como cinta transversal a un solo lado donde acaba la línea, confirmada 5 veces. El giro empieza con el centro de giro \textbf{0.3~m antes de la esquina}, para compensar el desplazamiento del giro en el sitio. Tras girar, los pies quedan a 0--4~cm de la línea nueva.
+\end{Respuesta}

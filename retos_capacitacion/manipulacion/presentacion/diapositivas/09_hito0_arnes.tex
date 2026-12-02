@@ -1,0 +1,37 @@
+% Hito 0 (nuestro): de pie por rt/lowcmd en el arnés; el procedimiento y lo que salió en el robot.
+\begin{frame}[plain]
+\begin{Lienzo}
+\Cabecera{IV · Hito 0}{Hito 0: de pie en el arnés, sin un paso}
+\Texto{36}{100}{Arial}{15}{000000}{\bfseries El procedimiento (\texttt{arnes.py}, dos personas)}
+\foreach \i/\y/\tit/\txt in {
+  1/114/{Colgado}/{Brazos a 0 y tara de la carga de los pies con el robot colgado del polipasto.},
+  2/184/{Apoyo [e]}/{Se baja el polipasto y se enciende el estabilizador: la IMU mueve los tobillos.},
+  3/254/{Nivelar [n]}/{La inclinación de referencia, a +0.5° (la de la marcha de Unitree); entra la integral.},
+  4/324/{Centrar y subir}/{Pórtico centrado y polipasto arriba: la cuerda, vertical y floja, como seguro.}}{
+  \Numero{36}{\y}{30}{\i}
+  \Parrafo{78}{\y+13}{370}{Calibri}{17}{20}{000000}{\textbf{\tit}}
+  \Parrafo{78}{\y+34}{370}{Calibri}{14.5}{17.5}{4E4B4C}{\txt}
+}
+\Recuadro{36}{410}{420}{95}
+\Acento{36}{410}{505}
+\Parrafo{52}{432}{396}{Calibri}{14.5}{17.5}{000000}{\textbf{Antes, en simulación:} el robot colgado de un gancho con polipasto en MuJoCo, obedeciendo LowCmd; el mismo \texttt{arnes.py} con \texttt{--sim}. Con las piernas en PD fijo y sin apoyo, cae en 1–2 s.}
+% Cifras
+\CifraBarra[30]{500}{88}{196}{0 pasos}{las piernas siguen su postura: no hay marcha}
+\CifraBarra[30]{728}{88}{196}{−0.03…+0.09°}{de pitch con los brazos adelante y atrás}
+\CifraBarra[30]{500}{184}{196}{7.6 ms}{de ciclo máximo, a 500 Hz}
+\CifraBarra[30]{728}{184}{196}{72–80 \%}{del peso en los pies; el resto, en la cuerda}
+% Lo que salió en el robot
+\Tabla{486}{284}{p{214bp}p{224bp}}{%
+\FCab
+\CabI{214}{24}{13}{En el robot} & \CabI{224}{24}{13}{Arreglo}\\\hline
+\FGris
+\CelI{214}{40}{12.5}{Quieto, pero 3.4° adelante (estabilizador solo proporcional)} & \CelI{224}{40}{12.5}{Integral (Ki 30) que solo actúa de pie del todo}\\\hline
+\FBlanca
+\CelI{214}{40}{12.5}{La referencia se tomaba inclinada (+5.3°)} & \CelI{224}{40}{12.5}{Referencia fija de +0.5°, a la que se llega con [n]}\\\hline
+\FGris
+\CelI{214}{40}{12.5}{La cuerda tensa sujetaba el torso adelante} & \CelI{224}{40}{12.5}{Orden nuevo: [n], centrar el pórtico, subir el polipasto}\\\hline
+\FBlanca
+\CelI{214}{40}{12.5}{Una flecha del teclado llegaba como [c] (colgar)} & \CelI{224}{40}{12.5}{Se quitan las secuencias de escape de las teclas}\\\hline
+}
+\end{Lienzo}
+\end{frame}

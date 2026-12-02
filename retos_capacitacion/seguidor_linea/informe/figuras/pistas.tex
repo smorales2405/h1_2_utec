@@ -1,0 +1,44 @@
+% Pistas montadas vistas desde arriba (unidades en m; 0.85 cm por m).
+\begin{tikzpicture}[x=0.85cm, y=0.85cm]
+  % Nivel 1: recta de 4 m, salida a 10°
+  \begin{scope}[shift={(0,0)}]
+    \draw[salida] (-0.3,-0.45) rectangle (0.3,0.15);
+    \draw[cinta] (0,0) -- (0,4);
+    \draw[barra] (-0.3,4) -- (0.3,4);
+    \draw[-{Stealth[length=4pt]}, line width=1.2pt, CianUTEC!80!black] (0,-0.15) -- ++(100:0.9);
+    \node[rotulo, anchor=west] at (0.15,0.4) {10°};
+    \node[font=\small\bfseries, anchor=north] at (0,-0.65) {Nivel 1};
+  \end{scope}
+  % Nivel 2: recta 2 m, curva de 90° de radio 1 m a la derecha, recta 2 m
+  \begin{scope}[shift={(1.5,0)}]
+    \draw[salida] (-0.3,-0.45) rectangle (0.3,0.15);
+    \draw[cinta] (0,0) -- (0,2) arc[start angle=180, end angle=90, radius=1] -- (3,3);
+    \draw[barra] (3,2.7) -- (3,3.3);
+    \node[rotulo, anchor=north] at (1.2,2.0) {R 1 m};
+    \node[font=\small\bfseries, anchor=north] at (1.5,-0.65) {Nivel 2};
+  \end{scope}
+  % Nivel 3: recta 1 m, semicírculos de 1 m a la derecha y a la izquierda, recta 1 m; hueco y sombra
+  \begin{scope}[shift={(5.9,0)}]
+    \fill[GrisUTEC, opacity=0.18] (3.45,1.05) rectangle (4.55,2.35);
+    \draw[salida] (-0.3,-0.45) rectangle (0.3,0.15);
+    \draw[cinta] (0,0) -- (0,1) arc[start angle=180, end angle=0, radius=1]
+                  arc[start angle=180, end angle=360, radius=1] -- (4,2);
+    \draw[barra] (3.7,2) -- (4.3,2);
+    \fill[white] (1.88,0.79) rectangle (2.12,1.21);
+    \draw[GrisUTEC, line width=0.4pt] (1.9,0.95) -- (1.55,0.5);
+    \node[rotulo, anchor=north] at (1.1,0.47) {hueco 40 cm};
+    \node[rotulo, anchor=east] at (3.42,1.75) {sombra};
+    \node[rotulo, anchor=north] at (1,1.9) {R 1 m};
+    \node[font=\small\bfseries, anchor=north] at (2.1,-0.65) {Nivel 3};
+  \end{scope}
+  % Nivel 4: recta 2 m, esquina de 90° a la derecha, recta 2 m
+  \begin{scope}[shift={(11.4,0)}]
+    \draw[salida] (-0.3,-0.45) rectangle (0.3,0.15);
+    \draw[cinta] (0,0) -- (0,2) -- (2,2);
+    \draw[barra] (2,1.7) -- (2,2.3);
+    \node[rotulo, anchor=north west] at (0.08,1.95) {90°};
+    \draw[line width=0.8pt] (1.0,0.25) -- (2.0,0.25);
+    \node[rotulo, anchor=north] at (1.5,0.2) {1 m};
+    \node[font=\small\bfseries, anchor=north] at (1,-0.65) {Nivel 4};
+  \end{scope}
+\end{tikzpicture}

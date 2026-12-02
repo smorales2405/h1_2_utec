@@ -1,0 +1,50 @@
+% !TeX program = xelatex
+% Manipulación con el Unitree H1-2: presentación de la socialización de los retos técnicos (resultados hasta
+% el 13 de noviembre: nivel 1 y el nivel 2 por objetos). Compilar con XeLaTeX, dos veces: ./compilar.sh
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{fontspec}
+\usepackage{xfp}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric,decorations.pathreplacing}
+\usepackage{graphicx}
+\usepackage{array,colortbl}
+\usepackage{ragged2e}
+\usepackage{amsmath,amssymb}
+\input{estilo.tex}
+\input{estilo_manipulacion.tex}
+\hypersetup{pdftitle={Clasificación de objetos con el humanoide Unitree H1-2},
+  pdfauthor={Miguel Olortegui, Sergio Morales, Axel Cespedes},
+  pdfsubject={Socialización de los retos técnicos - Unitree H1-2}}
+\begin{document}
+% ── Apertura
+\input{diapositivas/01_portada.tex}
+\input{diapositivas/02_equipo.tex}
+% ── I · Interpretación del reto
+\input{diapositivas/03_reto.tex}
+\input{diapositivas/04_estacion.tex}
+% ── II · Arquitectura propuesta (sección 5)
+\input{diapositivas/05_arnes.tex}
+\input{diapositivas/06_arquitectura.tex}
+\input{diapositivas/07_despliegue.tex}
+% ── III · Plan de trabajo (sección 8)
+\input{diapositivas/08_plan.tex}
+% ── IV · Desarrollo por hitos
+\input{diapositivas/09_hito0_arnes.tex}
+\input{diapositivas/10_hito1_alcance.tex}
+\input{diapositivas/11_hito2_calibracion.tex}
+\input{diapositivas/12_hito2_pasos_manos.tex}
+\input{diapositivas/13_percepcion.tex}
+\input{diapositivas/14_planificacion.tex}
+\input{diapositivas/15_supervisor.tex}
+\input{diapositivas/16_hito3_simulacro.tex}
+% ── V · Resultados
+\input{diapositivas/17_registro_tiradas.tex}
+\input{diapositivas/18_nivel1.tex}
+\input{diapositivas/19_nivel2_cubo.tex}
+\input{diapositivas/20_nivel2_cilindro.tex}
+\input{diapositivas/21_nivel2_prisma.tex}
+% ── VI · Síntesis
+\input{diapositivas/22_resumen.tex}
+\input{diapositivas/23_conclusiones.tex}
+\input{diapositivas/24_gracias.tex}
+\end{document}

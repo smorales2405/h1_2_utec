@@ -1,0 +1,38 @@
+\section{Métricas de desempeño (sección 9)}
+\label{sec:metricas}
+
+Las métricas se calcularon sobre los registros de cada tirada con \texttt{herramientas/metricas.py}, entre la entrada en SEGUIMIENTO y FIN (Tabla~\ref{tab:metricas}). El \textbf{error lateral} es la distancia en perpendicular de la línea medida a la vertical de la cámara ($\approx$ la puntera). La \textbf{línea vista} es el porcentaje del tiempo con una medida de confianza $\ge0.35$ de menos de 0.3~s. Las \textbf{intervenciones} son los tramos con un eje del joystick del mando fuera de cero.
+
+\begin{table}[!htbp]
+\centering
+\caption{Métricas de la sección~9 por nivel, sobre las tiradas en FIN (rango entre tiradas).}
+\label{tab:metricas}
+\renewcommand{\arraystretch}{1.2}
+{\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\centering\arraybackslash}p{2.1cm}|>{\centering\arraybackslash}p{2.3cm}|>{\centering\arraybackslash}p{2.3cm}|>{\centering\arraybackslash}p{2.3cm}|}
+\hline
+ & \textbf{Nivel 1} & \textbf{Nivel 2} & \textbf{Nivel 3} & \textbf{Nivel 4} \\ \hline
+Tiradas en FIN / total & 9 / 9 & 7 / 7 & 7 / 16 & 4 / 4 \\ \hline
+Éxito según la sección~9 & 9 / 9 & 5 / 7$^{a}$ & 7 / 16 (6/6 la versión final) & 3 / 4$^{b}$ \\ \hline
+Recorrido de la tirada de referencia (escala~1) & 11.9~s & 20.3~s & 41.4~s (hueco y oscuridad) & 23.4~s \\ \hline
+Error lateral medio & 0.8--4.4~cm & 3.9--7.6~cm & 6.2--7.9~cm & 2.4--2.8~cm (14.3~cm$^{b}$) \\ \hline
+Error lateral máximo, línea a menos de 20° & 2.7--16.2~cm & 8.2--14.9~cm & 10.9--16.3~cm & 7.8--9.6~cm (41.2~cm$^{b}$) \\ \hline
+Error lateral máximo, todas las medidas$^{c}$ & 2.7--16.2~cm & 19.9--24.0~cm & 31.1--38.7~cm & 8.5--9.6~cm (41.2~cm$^{b}$) \\ \hline
+Línea vista & 91--93~\% & 88--97~\% & 83--92~\% & 76--84~\% \\ \hline
+Parada respecto de la barra & \multicolumn{4}{>{\centering\arraybackslash}p{9.6cm}|}{Prevista: puntera $+9.0\ldots+10.0$~cm pasado el borde cercano. En las últimas tiradas de cada nivel, centro de los pies sobre el centro de la barra} \\ \hline
+Intervenciones con el mando & 0 & 0 & 0 & 0 \\ \hline
+Roll / pitch máximos & 2.5° / 3.0° & 2.5° / 2.7° & 2.6° / 2.7° & 2.9° / 2.0° \\ \hline
+\end{tabular}}
+
+\vspace{0.2cm}
+{\footnotesize\raggedright
+$^{a}$ Las dos primeras pararon en FIN, pero 17--25~cm antes de la barra.\quad
+$^{b}$ La primera tirada, antes de adelantar la parada en la esquina, dejó la línea nueva a 0.39~m de los pies.\\
+$^{c}$ En las curvas de 1~m, con la línea a más de 40° en la imagen, la medida prolonga en recta un tramo muy curvo y sobrestima la distancia.\par}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Error lateral.} Con la línea a menos de 20° en la imagen, donde la medida es fiable, el máximo no pasa de 16.3~cm en ningún nivel. En mitad de las curvas de 1~m, con la línea a 42--67°, la métrica sube a 20--39~cm y sobrestima la distancia; solo el 0.2--1.4~\% de las medidas del nivel~3 pasa de 30~cm. En el segundo semicírculo esta métrica no confirma ni descarta el criterio de 30~cm.
+    \item \textbf{Parada.} La posición final se comprobó en la pista y con fotos; no se registró una medida con cinta en cada tirada.
+    \item \textbf{Seguridad.} No hubo intervenciones, y el roll y el pitch máximos no pasaron de 3.0°, lejos de los 20° en que para el vigilante.
+\end{itemize}

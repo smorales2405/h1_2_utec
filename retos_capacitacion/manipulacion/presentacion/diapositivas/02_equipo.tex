@@ -1,0 +1,35 @@
+% Equipo y responsabilidades: los tres roles del reto, con las tareas de cada uno.
+\begin{frame}[plain]
+\begin{Lienzo}
+\Cabecera{Equipo}{Equipo y responsabilidades}
+% Tres tarjetas: rol (banda gris), nombre y tareas.
+\foreach \x/\rol/\nombre in {36/Operador de seguridad/Miguel Olortegui,
+                            337/Responsable de desarrollo/Sergio Morales,
+                            638/Responsable de documentación/Axel Cespedes}{
+  \fill[GrisClaroUTEC!55,rounded corners=3bp] (\x,84) rectangle ({\x+286},444);
+  \fill[GrisUTEC] (\x,84) rectangle ({\x+286},116);
+  \node[anchor=west,inner sep=0pt,text=white,font=\FuenteCalibri\bfseries\fontsize{16bp}{16bp}\selectfont] at ({\x+12},100) {\rol};
+  \fill[CianUTEC] (\x,116) rectangle ({\x+286},120);
+  \Texto{\x+12}{146}{Calibri}{21}{000000}{\bfseries\nombre}
+}
+\Cuerpo{48}{176}{264}{13.5}{%
+\Vin{Mando en la mano en todas las tiradas, con la parada (L2\,+\,B) lista y sin otra tarea.}\Esp{5}
+\Vin{Polipasto y pórtico en cada sesión de arnés: colgar, apoyar, centrar la cuerda y volver a colgar.}\Esp{5}
+\Vin{Nadie al alcance de los brazos mientras se mueven; los objetos se colocan con los brazos a 0.}\Esp{5}
+\Vin{Comprueba el montaje marcado y el robot nivelado antes de cada tirada.}}
+\Cuerpo{349}{176}{264}{13.5}{%
+\Vin{Arquitectura de siete bloques y su código; el arnés por \texttt{rt/lowcmd} y el gemelo en MuJoCo.}\Esp{5}
+\Vin{Calibración cámara–torso, curva de pasos, tabla por objeto y pruebas automáticas.}\Esp{5}
+\Vin{Despliegue en el PC2, simulacros y tiradas; analiza cada registro antes de repetir.}\Esp{5}
+\Vin{Ajustes por objeto: punto de agarre, dedos, fuerza y suelta.}}
+\Cuerpo{650}{176}{264}{13.5}{%
+\Vin{Registro de cada tirada: nivel, objeto, escala, resultado e intervenciones.}\Esp{5}
+\Vin{Medidas con wincha y báscula: mesa, bandejas, objetos y pesos.}\Esp{5}
+\Vin{Fotos y vídeos del arnés, los montajes y las tiradas.}\Esp{5}
+\Vin{Métricas de la sección 9 e informe con las respuestas 6.1–6.4.}}
+% Reglas comunes
+\Recuadro{36}{454}{888}{52}
+\Acento{36}{454}{506}
+\Parrafo{52}{474}{860}{Calibri}{15}{18}{000000}{\textbf{Reglas comunes (secciones 8 y 10):} los hitos en orden; el nivel 1 y el primer objeto, a escala de tiempo 2 (el doble de la duración mínima); ESPACIO en el terminal para la salida segura; una tirada fallida se analiza con su registro antes de repetirla.}
+\end{Lienzo}
+\end{frame}

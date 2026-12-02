@@ -1,0 +1,47 @@
+% Arquitectura mínima exigida (sección 5): los siete bloques, sus interfaces y cómo se cumple cada requisito.
+\begin{frame}[plain]
+\begin{Lienzo}
+\Cabecera{II · Arquitectura (sección 5)}{Siete bloques con interfaces declaradas}
+% Diagrama de flujo
+\node[bloqueL,minimum width=92bp,minimum height=46bp] (cam) at (82,132) {D435i\\[-1bp]{\fontsize{11bp}{12bp}\selectfont color y profundidad}};
+\node[bloqueC,minimum width=116bp,minimum height=46bp] (per) at (218,132) {\bfseries Percepción};
+\node[bloqueC,minimum width=124bp,minimum height=46bp] (pla) at (372,132) {\bfseries Planificación};
+\node[bloqueG,minimum width=124bp,minimum height=46bp] (sup) at (540,132) {\bfseries Supervisor\\[-1bp]{\fontsize{11bp}{12bp}\selectfont + vigilante}};
+\node[bloqueC,minimum width=100bp,minimum height=34bp] (bra) at (700,110) {\bfseries Brazo};
+\node[bloqueC,minimum width=100bp,minimum height=34bp] (man) at (700,156) {\bfseries Mano};
+\node[bloqueL,minimum width=132bp,minimum height=34bp] (arn) at (856,110) {\texttt{arnes.py}\\[-2bp]{\fontsize{11bp}{12bp}\selectfont \texttt{rt/lowcmd}, 500 Hz}};
+\node[bloqueL,minimum width=132bp,minimum height=34bp] (ins) at (856,156) {Manos Inspire\\[-2bp]{\fontsize{11bp}{12bp}\selectfont Modbus TCP}};
+\node[bloqueC,minimum width=170bp,minimum height=30bp] (cal) at (295,212) {\bfseries Calibración\ {\mdseries\fontsize{12bp}{12bp}\selectfont → fichero con fecha}};
+\node[bloque,dashed,minimum width=300bp,minimum height=30bp] (reg) at (690,212) {\bfseries Registro\ {\mdseries\fontsize{12bp}{12bp}\selectfont → CSV a 50 Hz, imágenes y resumen JSON}};
+\draw[flecha] (cam) -- (per);
+\draw[flecha] (per) -- (pla);
+\draw[flecha] (pla) -- (sup);
+\draw[flecha] (sup.east) -- ++(8,0) |- (bra.west);
+\draw[flecha] (sup.east) -- ++(8,0) |- (man.west);
+\draw[flecha] (bra) -- (arn);
+\draw[flecha] (man) -- (ins);
+\draw[flecha] ($(cal.north)+(-50,0)$) -- ($(per.south)+(27,0)$);
+\draw[flecha] ($(cal.north)+(50,0)$) -- ($(pla.south)+(-27,0)$);
+\draw[flecha,dashed] (sup.south) -- (sup.south |- reg.north);
+\Nota{36}{94}{300}{Píxel → objeto → plan → trayectoria → brazo y mano}
+% Tabla de interfaces
+\Tabla{36}{240}{p{104bp}p{250bp}p{250bp}p{284bp}}{%
+\FCab
+\CabI{104}{25}{13.5}{Bloque} & \CabI{250}{25}{13.5}{Entrada → salida} & \CabI{250}{25}{13.5}{Requisito del enunciado} & \CabI{284}{25}{13.5}{Cómo se cumple}\\\hline
+\FGris
+\CelNI{104}{33}{12.5}{Calibración} & \CelI{250}{33}{12.5}{Juntas + marcador de la mano → cámara–torso y su residuo} & \CelI{250}{33}{12.5}{Fichero con fecha; ninguna transformación en el código} & \CelI{284}{33}{12.5}{\texttt{calibracion\_20261017\_1944.yaml}: 32 poses, 1.57 px / 1.7 mm}\\\hline
+\FBlanca
+\CelNI{104}{33}{12.5}{Percepción} & \CelI{250}{33}{12.5}{Color y profundidad → clase, posición, yaw, confianza y tiempo} & \CelI{250}{33}{12.5}{Igual sobre datos grabados que en vivo} & \CelI{284}{33}{12.5}{La fuente (ZMQ o grabación) se elige fuera; pruebas con grabaciones reales}\\\hline
+\FGris
+\CelNI{104}{33}{12.5}{Planificación} & \CelI{250}{33}{12.5}{Objeto + brazos → mano, agarre, puntos de paso y suelta} & \CelI{250}{33}{12.5}{Comprobada contra el modelo; nada bajo la altura segura} & \CelI{284}{33}{12.5}{Cada plan, en el gemelo: 15 cm sobre la mesa, holgura de 2 cm (5 mm al agarrar)}\\\hline
+\FBlanca
+\CelNI{104}{33}{12.5}{Brazo} & \CelI{250}{33}{12.5}{Trayectoria articular → consigna a frecuencia fija} & \CelI{250}{33}{12.5}{Duración y velocidad en el fichero, medidas en 6.3} & \CelI{284}{33}{12.5}{≥ 8 s y ≤ 0.5 rad/s, de mínima sacudida; a 500 Hz por \texttt{arnes.py}}\\\hline
+\FGris
+\CelNI{104}{33}{12.5}{Mano} & \CelI{250}{33}{12.5}{Preforma, cerrar, sujetar, soltar → Modbus; ángulos y fuerzas} & \CelI{250}{33}{12.5}{FORCE\_SET escrito antes de cerrar} & \CelI{284}{33}{12.5}{FORCE\_SET por objeto, tope 800; corte a 1200 gf en 3 lecturas}\\\hline
+\FBlanca
+\CelNI{104}{33}{12.5}{Supervisor} & \CelI{250}{33}{12.5}{Todo + IMU → siguiente estado o salida segura} & \CelI{250}{33}{12.5}{Estados explícitos; único que da un objeto por terminado} & \CelI{284}{33}{12.5}{16 estados con nombre; su salida segura deja los brazos a 0}\\\hline
+\FGris
+\CelNI{104}{33}{12.5}{Registro} & \CelI{250}{33}{12.5}{Todo lo anterior → CSV, imágenes y resumen por tirada} & \CelI{250}{33}{12.5}{Bastar para reconstruir cada objeto} & \CelI{284}{33}{12.5}{\texttt{lowstate} a 50 Hz, \texttt{manos.csv}, eventos, imágenes y \texttt{resumen.json}}\\\hline
+}
+\end{Lienzo}
+\end{frame}

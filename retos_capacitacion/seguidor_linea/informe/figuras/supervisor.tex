@@ -1,0 +1,21 @@
+% Máquina de estados del supervisor.
+\begin{tikzpicture}[
+    estado/.style={bloque, text width=3.0cm, minimum height=0.8cm, font=\footnotesize\bfseries},
+    trans/.style={rotulo, fill=white, text=black}]
+  \node[estado, fill=GrisUTEC!10] (esp) at (0,0) {ESPERA};
+  \node[estado, fill=CianUTEC!45] (seg) at (4.6,-2.3) {SEGUIMIENTO};
+  \node[estado, fill=GrisUTEC!10] (per) at (9.2,0) {LÍNEA PERDIDA};
+  \node[estado, fill=GrisUTEC!10] (esq) at (4.6,-4.9) {GIRO DE ESQUINA};
+  \node[estado, fill=CianUTEC!20] (fin) at (0,-7.0) {FIN};
+  \node[estado, fill=GrisUTEC, text=white] (par) at (9.2,-7.0) {PARADA};
+  \draw[flecha] (esp.south) -- node[trans, sloped, above] {5 medidas buenas} ($(seg.north west)+(0.6,0)$);
+  \draw[flecha] ($(seg.north east)+(-0.6,0)$) -- node[trans, sloped, above] {0.3 s sin medida} (per.south);
+  \draw[flecha] ($(per.south east)+(-0.4,0)$) to[bend left=25] node[trans, right] {recuperada} (seg.east);
+  \draw[flecha] ($(per.south east)+(-0.2,0)$) -- node[trans, right] {4.5 s} ($(par.north east)+(-0.2,0)$);
+  \draw[flecha] ($(seg.south)+(-0.6,0)$) to[bend right=12] node[trans, left] {esquina (nivel 4)} ($(esq.north)+(-0.6,0)$);
+  \draw[flecha] ($(esq.north)+(0.6,0)$) to[bend right=12] node[trans, right] {90° y línea nueva} ($(seg.south)+(0.6,0)$);
+  \draw[flecha] (seg.west) -| node[trans, left, pos=0.7] {barra} (fin.north);
+  \draw[flecha] (esq.south east) -- node[trans, sloped, above] {sin línea} ($(par.north west)+(0.3,0)$);
+  \draw[flecha] (esp.west) -- ++(-0.45,0) |- node[trans, right, pos=0.3] {sin línea 5 s} ($(par.south)+(0,-0.55)$) -- (par.south);
+  \node[rotulo, align=center] at (4.6,0.1) {Desde cualquier estado:\\ PARADA si salta el vigilante};
+\end{tikzpicture}

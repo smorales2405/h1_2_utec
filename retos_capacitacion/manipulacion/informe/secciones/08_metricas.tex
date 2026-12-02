@@ -1,0 +1,40 @@
+\section{Métricas de desempeño (sección 9)}
+\label{sec:metricas}
+
+Las métricas se calcularon sobre los registros de cada tirada (Tabla~\ref{tab:metricas}). El \textbf{giro} es el yaw de la IMU desde el inicio de la tirada menos su deriva, medida con los ArUco de la mesa (la columna \texttt{deriva\_yaw\_deg} de \texttt{lowstate.csv}); la \textbf{inclinación}, el pitch respecto del inicio; los dos, en las tiradas en que se colocó el objeto. El \textbf{tiempo por objeto} va desde que el objeto está planificado hasta que el brazo vuelve a la observación. La \textbf{fuerza} es la del sensor de cada dedo durante el transporte. Un \textbf{cierre} es un intento de agarre.
+
+\begin{table}[!htbp]
+\centering
+\caption{Métricas de la sección~9 por nivel y por objeto (10--18 de noviembre) y de la tirada 063422.}
+\label{tab:metricas}
+\renewcommand{\arraystretch}{1.15}
+{\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.1cm}|>{\centering\arraybackslash}p{1.65cm}|>{\centering\arraybackslash}p{1.6cm}|>{\centering\arraybackslash}p{1.6cm}|>{\centering\arraybackslash}p{1.6cm}|>{\centering\arraybackslash}p{1.6cm}|>{\centering\arraybackslash}p{1.6cm}|}
+\hline
+ & \textbf{Nivel 1} & \textbf{Cubo} & \textbf{Cilindro} & \textbf{Prisma} & \textbf{Esfera} & \textbf{063422} \\ \hline
+Cierres / colocados & -- & 22 / 16 & 18 / 8 & 16 / 8$^{a}$ & 19 / 8 & 4 / 4 \\ \hline
+\textbf{Al primer intento} & \textbf{4 / 4 dianas} & \textbf{16} & \textbf{8} & \textbf{7} & \textbf{6} & \textbf{4} \\ \hline
+Mano desde el plan (máx.) & -- & 8.6~mm & 7.9~mm & 6.2~mm & 8.0~mm & 2.6~mm \\ \hline
+Tiempo por objeto (escala 1) & -- & 72--80~s & 63--70~s & 68--76~s & 64--70~s & 66--74~s \\ \hline
+Duración de la tirada & 498~s (escala 2) & 112~s & 107--108~s & 117--121~s & 108~s & 327.5~s \\ \hline
+Pasos & 0 & 0 & 0 & 0 & 0 & 0 \\ \hline
+Giro máximo & 0.30° & 1.10° & 1.06° & 1.10° & 1.10° & 1.05° \\ \hline
+Inclinación máxima & 0.45° & 1.00°$^{b}$ & 0.92° & 0.95° & 0.85° & 0.72° \\ \hline
+Fuerza máx. por dedo, con / sin reapriete & 25~gf al tocar & 1090 / 696~gf & 862 / 550~gf & 1045 / 408~gf & -- / 695~gf & 676~gf \\ \hline
+Contactos no previstos con la mesa & 0 & 0 & 0 & 0 & 0 & 0 \\ \hline
+Intervenciones del instructor & 0 & 0 & 0 & 0 & 0 & 0 \\ \hline
+\end{tabular}}
+
+\vspace{0.15cm}
+{\footnotesize\raggedright
+$^{a}$ Tumbado; de pie, 4 cierres (2 cogidos).\quad
+$^{b}$ En la tirada 090609, al volver a reposo, un tirón de la cuerda inclinó el robot 5.1°. Duración: tiradas de un objeto, escala~1.\par}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Nivel 1}: yema a $\le$9~mm del centro (criterio, 2~cm) y $\le$25~gf (criterio, 300~gf). \textbf{Nivel 2}: 40 colocados, 37 al primer intento; en la tirada 063422, los cuatro en su bandeja al primer intento, en 5~min 28~s.
+    \item \textbf{Pasos, giro e inclinación}: ningún paso (el vigilante para si una junta de pierna se aparta 0.10~rad); giro $\le$1.1° (para en 5°) e inclinación $\le$1.0° (para en 10°). El 17 de noviembre el yaw de la IMU derivó 2--3.5°/min: sin restar la deriva, la 063422 habría pasado de 5° al minuto y medio.
+    \item \textbf{Fuerza}: con reapriete llegó a 1090~gf en un colocado; sin él, $\le$696~gf. Las cinco veces que pasó de 1200~gf acabaron en salida segura.
+    \item \textbf{Contactos e intervenciones}: ninguna salida segura por error de seguimiento del brazo (choque) y ninguna intervención con el mando. En cuatro tiradas el equipo volvió a poner en la zona un objeto caído entre intentos; en la 063422 nadie tocó nada.
+\end{itemize}

@@ -53,8 +53,9 @@ ninguna pasa del 25 % de su par. La tabla completa y el resto de resultados
 
 ## Puesta en marcha
 
-No hace falta compilar nada ni crear entornos: usa el `unitree_ros2` que ya
-está en `~/humanoid_ws/src/unitree_ros2`.
+No hace falta compilar nada ni crear entornos: usa el `unitree_ros2` de
+`~/unitree/unitree_ros2`, con sus mensajes compilados en `cyclonedds_ws/install`
+(otra ruta: `UNITREE_ROS2=/ruta source scripts/env.sh`).
 
 ```bash
 cd ~/Documents/h1_2_utec/h1_2_joint_control

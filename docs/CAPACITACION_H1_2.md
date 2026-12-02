@@ -556,7 +556,7 @@ El 3104 casi siempre es: interfaz de red equivocada, robot en Debug, o el timeou
 ### Lanzar el H1-2
 
 ```bash
-cd ~/unitree_mujoco/simulate/build
+cd ~/unitree/unitree_mujoco/simulate/build
 ./unitree_mujoco -r h1_2 -s scene.xml
 ```
 
@@ -630,6 +630,15 @@ desploma.
 
 - `~/unitree_mujoco` con el binario `simulate/build/unitree_mujoco`; `~/unitree_sdk2`,
   `~/unitree_sdk2_python` y `/opt/unitree_robotics` presentes. Ubuntu 22.04, ROS 2 Humble.
+- **Desde el 2026-12-02 todo lo de Unitree del PC va en `~/unitree/`** (en este portátil y en la Legion):
+  `unitree_mujoco` (con `simulate/mujoco` enlazado a `~/unitree/mujoco`, MuJoCo 3.2.7 instalado en
+  `/usr/local`), `unitree_sdk2` (instalado en `/opt/unitree_robotics`), `unitree_sdk2_python` (editable en
+  `~/.local`) y `unitree_ros2` (mensajes compilados en `cyclonedds_ws/install`, que cargan
+  `ros_h1_2_ws/setup_env.sh` y `h1_2_joint_control/scripts/env.sh`).
+- **`unitree_mujoco` se compila con RPATH**: `cmake .. -DCMAKE_BUILD_TYPE=Release
+  -DCMAKE_EXE_LINKER_FLAGS="-Wl,--disable-new-dtags"`. Sin eso, en una terminal con ROS cargado
+  (`LD_LIBRARY_PATH` con `/opt/ros/humble/lib`) toma el `libddsc` de ROS junto al `libddscxx` de Unitree y
+  muere al arrancar con `free(): invalid pointer`.
 - `config.yaml` con `robot: "go2"` (no importa si se lanza con `-r h1_2`), `domain_id: 1`, `interface: "lo"`,
   `enable_elastic_band: 1`.
 - `mujoco` de Python 3.14.0; la capacitación compila MuJoCo 3.2.7 para el simulador C++.

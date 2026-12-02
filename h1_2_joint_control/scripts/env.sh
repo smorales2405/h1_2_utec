@@ -5,9 +5,19 @@
 #
 # NIC hacia el robot: se detecta la que tiene IP en 192.168.123.0/24; si no
 # hay ninguna, se usa H12_NIC o enp12s0.
+#
+# unitree_ros2 (mensajes unitree_hg/unitree_api) se busca en ~/unitree/unitree_ros2,
+# compilado en su cyclonedds_ws. Si está en otro sitio: UNITREE_ROS2=/ruta source scripts/env.sh
 
 source /opt/ros/humble/setup.bash
-source "$HOME/humanoid_ws/src/unitree_ros2/install/setup.bash"
+_ur2="${UNITREE_ROS2:-$HOME/unitree/unitree_ros2}/cyclonedds_ws/install/setup.bash"
+if [ -f "$_ur2" ]; then
+    source "$_ur2"
+else
+    echo "  ⚠ no está $_ur2: sin unitree_ros2 compilado no hay mensajes unitree_hg."
+    echo "    Compílalo (cd cyclonedds_ws && colcon build) o indica la ruta con UNITREE_ROS2=..."
+fi
+unset _ur2
 
 export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 
